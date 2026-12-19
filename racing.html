@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowWorld Racing</title>
+<link rel="stylesheet" href="racing.css">
+</head>
+<body>
+<canvas id="snow" aria-label="Ski course"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3h16v12H4M4 9h16M12 3v12"/><path fill="currentColor" d="M4 3h8v6H4zm8 6h8v6h-8z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l1 3 2 1 3-.5 2 3-2 2.5v2l2 2.5-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3L4 13v-2L2 8.5l2-3L7 6l2-1z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 1 1 10 3a7.9 7.9 0 0 0 11 11Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+</defs></svg>
+<main id="lobby">
+<header>
+<div class="brand"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg><strong>SNOWWORLD <em>RACING</em></strong></div>
+<nav><button id="night"><svg><use href="#moon"/></svg><span>Night skiing</span><i></i></button><button id="settings" title="Settings and controls" aria-label="Settings and controls"><svg><use href="#gear"/></svg></button></nav>
+</header>
+<section id="select">
+<div class="heading"><b id="event"></b><span id="number"></span></div>
+<h1 id="name">Hacksaw Ridge</h1>
+<div class="arrows"><button id="prev" aria-label="Previous course">‹</button><div id="dots"></div><button id="next" aria-label="Next course">›</button></div>
+<div class="metrics">
+<div><small>Length</small><strong id="km"></strong></div>
+<div><small>Vertical</small><strong id="drop"></strong></div>
+<div><small>Gates</small><strong id="gates"></strong></div>
+<svg id="profile" viewBox="0 0 115 50" preserveAspectRatio="none"></svg>
+</div>
+<div class="choice" id="format"><button>Race</button><button>Free ski</button></div>
+<div class="choice" id="count"><button>1 player</button><button>2 players</button></div>
+<div id="record"></div>
+<button id="launch"><svg><use href="#flag"/></svg><span>Start race</span><kbd>Enter</kbd></button>
+</section>
+<footer><span id="device"></span><span id="shortcut"></span></footer>
+</main>
+<div id="competition" hidden><div id="panes"></div><button id="pause" title="Pause (Esc)" aria-label="Pause">Ⅱ</button><div id="countdown"></div></div>
+<dialog id="options">
+<button id="close" aria-label="Close">×</button>
+<div class="heading">SnowWorld Racing</div><h2 id="dialogTitle">Settings</h2>
+<div id="results" hidden></div>
+<div id="config">
+<label>Night skiing<input id="dark" type="checkbox"></label>
+<label id="rule">Missed gate<select id="penalty"><option value="time">+2 seconds</option><option value="out">Disqualification</option></select></label>
+<p id="ruleHelp"></p>
+<h3>Controls</h3>
+<table><thead><tr><th>Action</th><th>VOYEE</th><th>Player 1</th><th>Player 2</th></tr></thead>
+<tbody>
+<tr><td>Steer</td><td>Left stick</td><td>A / D</td><td>← / →</td></tr>
+<tr><td>Pole push</td><td>LZ</td><td>Z</td><td>↑</td></tr>
+<tr><td>Tuck</td><td>RZ</td><td>X</td><td>I</td></tr>
+<tr><td>Pizza brake</td><td>R</td><td>R</td><td>↓</td></tr>
+<tr><td>Sharp turn</td><td>B + steer</td><td>Left Shift</td><td>Right Shift</td></tr>
+<tr><td>Jump</td><td>L</td><td>L</td><td>O</td></tr>
+<tr><td>Hockey stop</td><td>Y</td><td>Y</td><td>P</td></tr>
+<tr><td>Restart both</td><td>X</td><td colspan="2">T</td></tr>
+<tr><td>Pause</td><td>Start</td><td colspan="2">Esc</td></tr>
+</tbody></table>
+<p>Use the right stick to look. Push to move after a stop. Skis match the discipline. Gold gates mark tight combinations.</p>
+<p>Each player can use a keyboard or a separate controller. Press any button on each pad to connect.</p>
+<a href="index.html" style="display:block;text-decoration:none;text-align:center;margin:14px 0;padding:10px 14px;background:#007879;color:white;font:900 15px Nunito,sans-serif;border-radius:12px">&#8592; Choose another game</a>
+<div id="devices"></div>
+</div>
+<div class="actions"><button id="resume"></button><button id="again">Restart</button><button id="home">Courses</button></div>
+</dialog>
+<script src="three.min.js"></script>
+<script src="race.js"></script>
+<script src="alpine.js"></script>
+<script src="skier.js"></script>
+<script src="game.js"></script>
+</body></html>
