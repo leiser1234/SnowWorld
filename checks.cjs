@@ -1,11 +1,46 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {tracks,zeroInput,racer,advance}=require('./race.js');
+const {tracks,zeroInput,racer,advance,clearsGate}=require('./race.js');
 const dt=1/120;
-assert.equal(tracks.length,6);
+assert.equal(tracks.length,7);
+assert.deepEqual(tracks.map(c=>c.gates.length),[39,43,48,55,19,24,23]);
+assert.equal(tracks[6].name,'Knife Edge');
+function terrain(c){
+ let bend=0,angle=0;
+ const heading=z=>Math.atan((c.center(z+1)-c.center(z-1))*.5);
+ for(let z=31;z<c.length-31;z++){
+  const drop=c.height(c.center(z-1),z-1)-c.height(c.center(z+1),z+1);
+  angle=Math.max(angle,Math.atan(drop*.5*Math.cos(heading(z))));
+  bend=Math.max(bend,Math.abs(heading(z+30)-heading(z-30)));
+ }
+ return {bend,angle};
+}
+const expert=terrain(tracks[6]);
+for(const old of tracks.slice(4,6)){
+ const easier=terrain(old);
+ assert.ok(expert.bend>1.7*easier.bend&&expert.angle>easier.angle);
+}
 for(const c of tracks){
  assert.equal(c.splits.length,5);
- if(c.type===2)assert.ok(Math.abs(c.distance/tracks[0].distance-(c.id===4?2:2.5))<1e-8);
+ if(c.multiple)assert.ok(Math.abs(c.distance/tracks[0].distance-c.multiple)<1e-8);
+ for(const [i,g] of c.gates.entries()){
+  if(c.type===0){
+   assert.equal(Math.abs(g.pass),1);
+   if(i)assert.equal(g.pass,-c.gates[i-1].pass);
+   assert.ok(!clearsGate(g,g.poleX));
+   assert.ok(!clearsGate(g,g.poleX-g.pass*.1));
+   assert.ok(clearsGate(g,g.poleX+g.pass*.1));
+   assert.ok(clearsGate(g,g.poleX+g.pass*8));
+  }else{
+   const tangent=(c.center(g.z+1)-c.center(g.z-1))*.5;
+   const width=g.width/Math.hypot(1,tangent);
+   assert.ok(Math.abs(width-(c.type===2?10.5:8.4))<1e-8);
+   for(const s of [-1,1]){
+    assert.ok(clearsGate(g,g.x+s*(g.width/2-.01)));
+    assert.ok(!clearsGate(g,g.x+s*(g.width/2+.01)));
+   }
+  }
+ }
  // A conservative line through all gates with regular steering controls.
  const r=racer(c,0,false);r.speed=4.8;
  for(let n=0;r.finish===null&&n<31000;n++){
@@ -35,7 +70,7 @@ for(const c of tracks){
  assert.equal(fast.finish,fast.clock+fast.miss*2);
  for(const strict of [true,false]){
   const miss=racer(c,0,false),g=c.gates[0];
-  miss.z=g.z-.01;miss.x=g.x+g.width;miss.speed=9;
+  miss.z=g.z-.01;miss.x=g.pass?g.poleX-g.pass:g.x+g.width;miss.speed=9;
   advance(miss,c,zeroInput,dt,strict);
   assert.equal(miss.miss,1);assert.equal(miss.dq,strict);
  }

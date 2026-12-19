@@ -4,9 +4,9 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,k)=>a+(b-a)*k;
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
 const bell=(x,w)=>exp(-((x/w)**2));
 const profiles=[
- {name:'Slalom',spacing:16.5,width:5.5,turn:1.22,limit:87,drag:.0087,jump:4.7,length:.88,color:0xff4931},
+ {name:'Slalom',spacing:16.5,turn:1.22,limit:87,drag:.0087,jump:4.7,length:.88,color:0xff4931},
  {name:'Giant slalom',spacing:33,width:8.4,turn:1,limit:121,drag:.0051,jump:4.7,length:1,color:0x00afae},
- {name:'Downhill',spacing:68,width:14,turn:.9,limit:170,drag:.0024,jump:4.7,length:1.30,color:0xffac11}
+ {name:'Downhill',spacing:136,width:10.5,turn:.9,limit:170,drag:.0024,jump:4.7,length:1.30,color:0xffac11}
 ];
 const courses=[
  {name:'Hacksaw Ridge',type:1,len:1194,seed:123,roll:[.26,.66],
@@ -21,12 +21,17 @@ const courses=[
  {name:'Fox Hollow',type:0,len:824,seed:44,roll:[.24,.72],
   center:u=>31*sin(3*PI*u)**3+19*sin(5*PI*u)**3,
   grade:u=>.28+.13*cos(6*PI*u)+.084*sin(23*PI*u)},
- {name:'Icefall',type:2,len:2360,seed:55,roll:[.29,.68],
+ {name:'Icefall',type:2,multiple:2,len:2360,seed:55,roll:[.29,.68],
   center:u=>132*sin(tau*u)**3-46*sin(3*PI*u)**2,
   grade:u=>.36+.095*sin(7*PI*u)+.48*bell(u-.235,.058)+.45*bell(u-.63,.062)},
- {name:'Skyline Pass',type:2,len:2920,seed:66,roll:[.35,.76],
+ {name:'Skyline Pass',type:2,multiple:2.5,len:2920,seed:66,roll:[.35,.76],
   center:u=>128*sin(3*PI*u)**3+83*sin(tau*u)**2,
-  grade:u=>.39+.1*cos(11*PI*u)+.45*bell(u-.30,.054)+.51*bell(u-.71,.067)}
+  grade:u=>.39+.1*cos(11*PI*u)+.45*bell(u-.30,.054)+.51*bell(u-.71,.067)},
+ {name:'Knife Edge',type:2,len:2490,seed:77,roll:[.171,.467,.762],
+  center:u=>100*bell(u-.218,.063)-82*bell(u-.35,.055)+110*bell(u-.529,.058)
+   -95*bell(u-.673,.067)+93*bell(u-.828,.05),
+  grade:u=>.34+.068*sin(10*PI*u)+.85*bell(u-.184,.043)
+   +.76*bell(u-.476,.041)+.94*bell(u-.782,.046)}
 ];
 function makeTrack(id){
  const c=courses[id],ski=profiles[c.type],L=c.len;
@@ -46,7 +51,7 @@ function makeTrack(id){
   ys.push(ys[i-1]-grade);
   ds.push(ds[i-1]+hypot(1,grade,xs[i]-xs[i-1]));
  }
- const scale=c.type===2?tracks[0].distance*(id===4?2:2.5)/ds[L]:1;
+ const scale=c.multiple?tracks[0].distance*c.multiple/ds[L]:1;
  const length=L*scale,distance=ds[L]*scale;
  function sample(arr,z){
   const i=clamp(z/scale,0,L-.000001),j=Math.floor(i);
@@ -69,7 +74,13 @@ function makeTrack(id){
   const sign=(i%2?-1:1)*(id%2?-1:1);
   const offset=c.type===2?2.25:!c.type?(combo?3.9:3.08):4.95;
   const tangent=(center(z+1)-center(z-1))*.5;
-  gates.push({z,x:center(z)+sign*offset,width:ski.width*hypot(1,tangent),combo});
+  const x=center(z)+sign*offset;
+  if(c.type===0){
+   // The gate is open on the indicated side. x is the suggested racing line.
+   gates.push({z,x,poleX:x-sign*1.9*hypot(1,tangent),pass:sign,combo});
+  }else{
+   gates.push({z,x,width:ski.width*hypot(1,tangent),combo});
+  }
   d+=combo&&i%12!==9?10.8:ski.spacing*(1+.113*sin(i*1.93+c.seed));
  }
  return {...c,id,ski,center,height,along,atDistance,length,distance,gates,drop:-ys[L]*scale,
@@ -78,6 +89,9 @@ function makeTrack(id){
 const tracks=[];
 courses.forEach((_,i)=>tracks.push(makeTrack(i)));
 const zeroInput={steer:0,brake:false,tuck:false,sharp:false,look:0,tilt:0};
+function clearsGate(g,x){
+ return g.pass?(x-g.poleX)*g.pass>0:Math.abs(x-g.x)<=g.width*.5;
+}
 function racer(track,index,free){
  const z=free?-9:0;
  return {index,x:track.center(z),y:track.height(track.center(z),z),z,a:0,yaw:0,tilt:0,
@@ -161,7 +175,7 @@ function advance(r,c,k,dt,strict){
  if(!r.free){
   while(r.next<c.gates.length&&r.z>=c.gates[r.next].z){
    const g=c.gates[r.next],at=mix(oldX,r.x,clamp((g.z-oldZ)/Math.max(.000001,r.z-oldZ)));
-   const hit=Math.abs(at-g.x)<=g.width*.5;
+   const hit=clearsGate(g,at);
    r.next++;
    if(!hit){r.miss++;if(strict){r.dq=true;r.clock=stamp(g.z);return}}
    r.gateFlash={hit,until:r.clock+.86};
@@ -175,4 +189,4 @@ function advance(r,c,k,dt,strict){
   r.clock=stamp(c.length);r.finish=elapsed(r);r.stop=false;r.edge=0;
  }else r.clock+=dt;
 }
-if(typeof module!=='undefined')module.exports={tracks,zeroInput,racer,advance};
+if(typeof module!=='undefined')module.exports={tracks,zeroInput,racer,advance,clearsGate};

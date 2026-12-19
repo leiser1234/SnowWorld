@@ -255,6 +255,22 @@ function arch(c,z,finish){
   for(let i=0;i<32;i++)for(let j=0;j<2;j++)box(root,(i+j)%2?navy:white,(i-15.5)*w/32,.046-j*.02,j*.58,w/32,.06,.59);
  }
 }
+function slalomPole(obj,c,g,color){
+ const x=g.poleX,z=g.z,y=c.height(x,z),s=g.pass;
+ tube(obj,color,x,y+1.23,z,.073,2.56);
+ for(const h of [.24,.38,2.32])tube(obj,white,x,y+h,z,.076,.082);
+ // A single upright and a directional tab on the side the skier must pass.
+ box(obj,color,x+s*.44,y+1.82,z,.93,.62,.065);
+ for(const dir of [-1,1]){
+  box(obj,white,x+s*.5,y+1.82+dir*.093,z-.04,.339,.084,.02).rotation.z=-dir*s*.65;
+ }
+ // Short chevrons on the snow point in the same direction at low camera angles.
+ for(const dir of [-1,1]){
+  const mark=box(obj,color,x+s*1.02,c.height(x+s,z+dir*.245)+.055,z+dir*.245,1.03,.034,.154);
+  mark.rotation.set(atan((c.height(x,z-.5)-c.height(x,z+.5))),s*dir*.52,0);
+  mark.castShadow=false;
+ }
+}
 function buildResort(c,free){
  if(resort)scene.remove(resort);
  owned.forEach(o=>o.dispose());owned=[];tiles=[];flags=[];splitSigns=[];trailMaterials=[];
@@ -264,16 +280,21 @@ function buildResort(c,free){
  if(!free){
   for(const [i,g] of c.gates.entries()){
    const obj=group(resort),color=g.combo?yellow:i%2?0x0773fc:red;
+   flags.push({obj,z:g.z});
+   if(g.pass){
+    slalomPole(obj,c,g,color);
+    continue;
+   }
+   const scale=c.type===2?.75:1;
    const band=box(obj,color,g.x,c.height(g.x,g.z)+.048,g.z,g.width,.022,.14);
    band.receiveShadow=false;band.castShadow=false;
    for(let s of [-1,1]){
     const x=g.x+s*g.width*.5,y=c.height(x,g.z);
-    for(let j=0;j<=1;j++)tube(obj,color,x+s*j*1.1,y+1.13,g.z,.056,2.34);
-    box(obj,color,x+s*.55,y+1.57,g.z,1.13,.85,.055);
-    box(obj,white,x+s*.55,y+1.61,g.z-.04,.55,.138,.037).rotation.z=s*.36;
+    for(let j=0;j<=1;j++)tube(obj,color,x+s*j*1.1*scale,y+1.13,g.z,.056,2.34);
+    box(obj,color,x+s*.55*scale,y+1.57,g.z,1.13*scale,.85,.055);
+    box(obj,white,x+s*.55*scale,y+1.61,g.z-.04,.55*scale,.138,.037).rotation.z=s*.36;
     box(obj,white,x,y+.26,g.z,.13,.39,.13);
    }
-   flags.push({obj,z:g.z});
   }
   c.splits.forEach((z,i)=>{
    const obj=group(resort);

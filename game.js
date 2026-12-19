@@ -11,7 +11,8 @@ let timer=0,simTime=0,doneTime=0,dirty=true,storageOK=true;
 const allBests=read('records',{}),sessionBests=read('session',{},true);
 const padSlots=[null,null],pads=[null,null],keys=new Set(),pressed=new Set();
 let padLast=[[],[]],padTap=[[],[]],padMode=false;
-const keyFor=r=>[track.id,prefs.strict?'dq':'time',r.index].join('/');
+// Revised gates get a fresh leaderboard without deleting earlier records.
+const keyFor=r=>(track.type===1?'':'v2/')+[track.id,prefs.strict?'dq':'time',r.index].join('/');
 const timeString=t=>{
  if(t==null)return '—';
  const n=Math.round(t*100);
@@ -49,7 +50,7 @@ function selectTrack(id){
  racers=[racer(track,0,false)];racers[0].z=-4;racers[0].y=track.height(0,-4);
  const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
  $('name').textContent=track.name;$('event').textContent=track.ski.name;
- $('number').textContent=String(track.id+1).padStart(2,'0')+' / 06';
+ $('number').textContent=String(track.id+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0');
  $('km').textContent=(track.distance/1000).toFixed(2)+' km';
  $('drop').textContent=fmt.format(track.drop)+' m';$('gates').textContent=free?'—':track.gates.length;
  const pts=Array.from({length:81},(_,i)=>{
@@ -317,9 +318,10 @@ function hud(){
    (r.next-r.miss)+' / '+track.gates.length+' gates'+(r.miss?(r.dq?' · DQ':' · +'+r.miss*2+' s'):''));
   const target=track.gates[r.next];
   if(!free&&target&&!finish&&!r.dq){
-   const drift=target.x-r.x-Math.tan(r.a)*(target.z-r.z);
-   const marker=Math.abs(drift)<target.width*.5?'◆':drift>0?'◀':'▶';
-   setText(node('.next'),marker+'  '+(target.combo?'Hairpin':'Gate '+(r.next+1))+' · '+Math.ceil(hypot(target.x-r.x,target.z-r.z))+' m');
+   const projected=r.x+Math.tan(r.a)*(target.z-r.z);
+   const marker=clearsGate(target,projected)?'◆':projected<target.x?'◀':'▶';
+   const cue=target.pass?(target.pass>0?'Pass left':'Pass right'):'Gate '+(r.next+1);
+   setText(node('.next'),marker+'  '+cue+' · '+Math.ceil(hypot((target.poleX??target.x)-r.x,target.z-r.z))+' m');
   }else setText(node('.next'),'');
   node('.progress').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('past',i<r.splits.length));
   const popup=node('.split');popup.hidden=!r.notice||r.notice.until<simTime||finish;
