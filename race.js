@@ -4,7 +4,7 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,k)=>a+(b-a)*k;
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
 const bell=(x,w)=>exp(-((x/w)**2));
 const profiles=[
- {name:'Slalom',spacing:16.5,turn:1.22,limit:87,drag:.0087,jump:4.7,length:.88,color:0xff4931},
+ {name:'Slalom',spacing:23.1,lineSpacing:15,turn:1.27,limit:100,drag:0.0062,carveLoss:0.24,jump:4.7,length:.88,color:0xff4931},
  {name:'Giant slalom',spacing:33,width:8.4,turn:1,limit:121,drag:.0051,jump:4.7,length:1,color:0x00afae},
  {name:'Downhill',spacing:136,width:10.5,turn:.9,limit:170,drag:.0024,jump:4.7,length:1.30,color:0xffac11}
 ];
@@ -15,10 +15,10 @@ const courses=[
  {name:'Copper Basin',type:1,len:1350,seed:107,roll:[.37,.78],
   center:u=>-60*sin(3*PI*u)**3+47*sin(2*PI*u)**2,
   grade:u=>.325+.106*sin(5*PI*u)+.066*cos(16*PI*u)},
- {name:'Switchback',type:0,len:710,seed:33,roll:[.56],
+ {name:'Switchback',type:0,len:710,seed:33,lines:[7,24],roll:[.56],
   center:u=>42*sin(tau*u)**3-24*sin(2*tau*u)**3,
   grade:u=>.29+.092*sin(7*PI*u)+.12*bell(u-.58,.06)},
- {name:'Fox Hollow',type:0,len:824,seed:44,roll:[.24,.72],
+ {name:'Fox Hollow',type:0,len:824,seed:44,lines:[11,31],roll:[.24,.70],
   center:u=>31*sin(3*PI*u)**3+19*sin(5*PI*u)**3,
   grade:u=>.28+.13*cos(6*PI*u)+.084*sin(23*PI*u)},
  {name:'Icefall',type:2,multiple:2,len:2360,seed:55,roll:[.29,.68],
@@ -69,19 +69,31 @@ function makeTrack(id){
   return (lo+hi)/2;
  }
  const gates=[];
- for(let i=0,d=c.type===2?60:30;d<distance-24;i++){
-  const z=atDistance(d),combo=!c.type&&i%12>=7&&i%12<=9;
+ for(let d=c.type===2?60:30;d<distance-24;){
+  const i=gates.length,z=atDistance(d);
   const sign=(i%2?-1:1)*(id%2?-1:1);
-  const offset=c.type===2?2.25:!c.type?(combo?3.9:3.08):4.95;
+  if(c.type===0&&c.lines.includes(i)){
+   // Five poles on a straight line in plan view. Space them by distance on the snow.
+   const end=atDistance(d+4*ski.lineSpacing);
+   for(let j=0;j<5;j++){
+    const at=atDistance(d+j*ski.lineSpacing),pass=j%2?-sign:sign;
+    const poleX=mix(center(z),center(end),(at-z)/(end-z));
+    gates.push({z:at,x:poleX+pass*1.05,poleX,pass,combo:true,lineIndex:j+1});
+   }
+   d+=4*ski.lineSpacing+ski.spacing;
+   continue;
+  }
+  const offset=c.type===2?2.25:c.type===0?3.08:4.95;
   const tangent=(center(z+1)-center(z-1))*.5;
   const x=center(z)+sign*offset;
   if(c.type===0){
    // The gate is open on the indicated side. x is the suggested racing line.
-   gates.push({z,x,poleX:x-sign*1.9*hypot(1,tangent),pass:sign,combo});
+   gates.push({z,x,poleX:x-sign*1.9*hypot(1,tangent),pass:sign,combo:false});
+   d+=ski.spacing;
   }else{
-   gates.push({z,x,width:ski.width*hypot(1,tangent),combo});
+   gates.push({z,x,width:ski.width*hypot(1,tangent),combo:false});
+   d+=ski.spacing*(1+.113*sin(i*1.93+c.seed));
   }
-  d+=combo&&i%12!==9?10.8:ski.spacing*(1+.113*sin(i*1.93+c.seed));
  }
  return {...c,id,ski,center,height,along,atDistance,length,distance,gates,drop:-ys[L]*scale,
   splits:Array.from({length:5},(_,i)=>atDistance(distance*(i+1)/6))};
@@ -142,7 +154,7 @@ function advance(r,c,k,dt,strict){
  const grade=gx*dx+gz*dz,ratio=1/hypot(1,grade);
  const grip=2.9+3*r.brake+12*r.edge+6*r.sharp;
  const drag=(.38+ski.drag*r.speed**2*(1-.54*r.tuck))*(1+powder*(c.type===2?2.5:.42));
- const loss=drag+r.brake*8.8+Math.abs(steer)*.4+powder*.6+r.sharp*r.speed*.42+(16+.88*r.speed)*smooth(r.edge);
+ const loss=drag+r.brake*8.8+Math.abs(steer)*.4+powder*.6+r.sharp*r.speed*(ski.carveLoss??.42)+(16+.88*r.speed)*smooth(r.edge);
  if(ground){
   r.slip=step(r.slip,r.stop?0:9.81*(gx*dz-gz*dx)/((1+gx*gx+gz*gz)*grip),grip);
   r.speed=clamp(r.speed+dt*(9.81*grade*ratio-loss),0,ski.limit/3.6);

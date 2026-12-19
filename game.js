@@ -12,7 +12,7 @@ const allBests=read('records',{}),sessionBests=read('session',{},true);
 const padSlots=[null,null],pads=[null,null],keys=new Set(),pressed=new Set();
 let padLast=[[],[]],padTap=[[],[]],padMode=false;
 // Revised gates get a fresh leaderboard without deleting earlier records.
-const keyFor=r=>(track.type===1?'':'v2/')+[track.id,prefs.strict?'dq':'time',r.index].join('/');
+const keyFor=r=>['v3/','','v2/'][track.type]+[track.id,prefs.strict?'dq':'time',r.index].join('/');
 const timeString=t=>{
  if(t==null)return '—';
  const n=Math.round(t*100);
@@ -320,7 +320,8 @@ function hud(){
   if(!free&&target&&!finish&&!r.dq){
    const projected=r.x+Math.tan(r.a)*(target.z-r.z);
    const marker=clearsGate(target,projected)?'◆':projected<target.x?'◀':'▶';
-   const cue=target.pass?(target.pass>0?'Pass left':'Pass right'):'Gate '+(r.next+1);
+   const line=target.combo?' · '+target.lineIndex+'/5':'';
+   const cue=target.pass?(target.pass>0?'Pass left':'Pass right')+line:'Gate '+(r.next+1);
    setText(node('.next'),marker+'  '+cue+' · '+Math.ceil(hypot((target.poleX??target.x)-r.x,target.z-r.z))+' m');
   }else setText(node('.next'),'');
   node('.progress').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('past',i<r.splits.length));
