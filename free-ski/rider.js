@@ -143,11 +143,23 @@ function view(r,menu,delta){
  r.camSlope=mix(r.camSlope??target,target,1-exp(-delta*7.8));
  const dist=menu?(wide?6.2:7.2):5.4+r.speed*.029+air*.59;
  const arm=menu?clamp(slope-.06,.19,1.08):min(1.41,r.camSlope+.25);
- const reach=dist*cos(arm),x=r.x-sin(a)*reach,z=r.z-cos(a)*reach;
- const y=max(hill.height(x,z)+1.14,r.y+1.0+sin(arm)*dist);
+ const reach=dist*cos(arm),z=r.z-cos(a)*reach;
+ let x=r.x-sin(a)*reach,yaw=a;
+ const section=hill.pass?.(z);
+ if(section){
+  const w=max(.28,section.width-2.2);
+  x=clamp(x,section.x-w,section.x+w);
+  if(!menu)yaw=atan2(r.x-x,r.z-z);
+ }
+ const ground=hill.height(x,z);
+ let y=max(ground+1.14,r.y+1.0+sin(arm)*dist);
+ if(section?.inside){
+  const side=clamp(abs(x-section.x)/section.width);
+  y=min(y,ground+section.roof*(.34+.58*Math.sqrt(1-side*side))-.36);
+ }
  camera.position.set(x,y,z);
- const pitch=atan2(y-r.y-.9,reach);
- camera.rotation.set((menu?-pitch+(wide?.068:.045):-pitch+.14-air*.16)+r.tilt,PI+a,0,'YXZ');
+ const pitch=atan2(y-r.y-.9,hypot(x-r.x,z-r.z));
+ camera.rotation.set((menu?-pitch+(wide?.068:.045):-pitch+.14-air*.16+(section?.shade||0)*.078)+r.tilt,PI+yaw,0,'YXZ');
  camera.aspect=w/h;camera.fov=menu?49:59+clamp(r.speed/56)*12+(w<h?10:0);
  camera.clearViewOffset();
  if(menu)camera.setViewOffset(w,h,wide?-w*.208:0,wide?0:h*.188,w,h);

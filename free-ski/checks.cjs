@@ -112,7 +112,7 @@ for(const c of [falcon,skyfall]){
  }
  assert(s.finished&&s.next===c.jumps.length);
  assert(atCap<(c===falcon?60:30));
- assert(abs(s.clock-(c===falcon?174.07:162.38))<1);
+ assert(abs(s.clock-(c===falcon?175.88:162.38))<1);
  console.log(c===falcon?'Falcon':'Skyfall',s.clock.toFixed(2),'s,',atCap.toFixed(2),'s displaying 200 km/h');
  const flips=s.log.filter(f=>f.flips);
  assert.equal(flips.length,c===falcon?3:6);
@@ -182,3 +182,35 @@ for(const side of [-1,1]){
  }
 }
 console.log('Zermatt arch, 260 km/h runout, tree connectors and final village turns passed.');
+
+// Snow Roll now bends across the mountain and back. Exercise both walls,
+// a full tuck, manual hops, holding an edge, and the transition to snow.
+assert(!falcon.pass(falcon.lake.start));
+const section=u=>falcon.pass(falcon.roll.z+u);
+assert(section(-260).x< -48&&section(57).x>79&&section(431).x===0);
+assert(section(260).roof>2*section(0).roof&&section(431).width<1.7);
+for(const steer of [-1,0,1])for(const slide of [false,true]){
+ const s=skier(2,falcon);
+ let peak=0,throat=false;
+ for(let i=0;i<12500&&s.z<falcon.roll.z+501;i++){
+  advance(s,{push:!i,tuck:true,slide,stop:slide&&!i,steer,jump:steer!==0&&i%119===0});
+  if(!i&&slide)assert(s.sliding&&!s.stop);
+  const p=falcon.pass(s.z);
+  if(!p?.inside)continue;
+  peak=max(peak,s.speed*3.6);
+  assert(!s.stop&&s.speed>10&&p.roof-s.air>3);
+  assert(abs(s.x-p.x)<p.width);
+  if(p.u>=428){
+   throat=true;
+   assert(abs(s.x)<.45&&s.air<.12);
+  }
+ }
+ assert(throat&&!s.sliding&&s.z>falcon.roll.z+500);
+ if(!steer)assert(slide?peak<90:peak>193);
+}
+const glide=skier(2,falcon);
+for(let i=0;i<11000&&glide.z<falcon.roll.z+250;i++){
+ advance(glide,{push:i===0,slide:glide.z<falcon.roll.z,tuck:true});
+}
+assert(!glide.sliding&&glide.speed*3.6>145);
+console.log('Snow Roll chamber, throat clearance, slide braking and release passed.');

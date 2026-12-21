@@ -71,14 +71,30 @@ function falconRidge(){
  const length=7760,half=148,s=1;
  const jumps=[
   {name:'Bell Tower',kind:'Village',z:570,big:true,lip:.24,side:1},
-  {name:'Snow Roll',kind:'Roller',z:1840,lip:.39},
+  {name:'Snow Roll',kind:'Ice pass',z:1840,lip:.54},
   {name:'Glasswater',kind:'Lake',z:2650,lip:.16},
   {name:'Sawtooth',kind:'Range',z:3710,big:true,lip:.27},
   {name:'Wind Shelf',kind:'Table',z:5020,lip:.19},
   {name:'Overdrive',kind:'Chute',z:5950,big:true,lip:.34,side:-1},
   {name:'Home Stretch',kind:'Waves',z:7190,lip:.43}
  ].map((j,i)=>({...j,i,start:j.z-(j.kind==='Waves'?560:465)}));
- const [village,,lake,range,shelf,fast,home]=jumps;
+ const [village,roll,lake,range,shelf,fast,home]=jumps;
+ // The pass uses the same cross sections for the rock faces, camera,
+ // side-slip limits and ice vault. Positive X is left from the summit.
+ function pass(z){
+  const u=z-roll.z;
+  if(z<roll.start||u>498)return null;
+  const approach=smooth((u+452)/191),open=smooth((u-443)/55);
+  const grow=smooth((u-33)/232),pinch=smooth((u-284)/144);
+  const x=-51*smooth((u+423)/151)+131*smooth((u+272)/329)-80*smooth((u-57)/323);
+  const width=mix(13.6+11.8*grow,1.65,pinch)+145*(1-approach)+32*open;
+  const roof=mix(11+18*grow,3.25,pinch);
+  const inside=u>=-92&&u<=443;
+  return {u,x,width,roof,inside,approach,open,grow,pinch,
+   shade:smooth((u+98)/23)*(1-smooth((u-433)/19))};
+ }
+ // Do not spawn lake practice in the throat of the preceding cavern.
+ lake.start=roll.z+508;
  const archZ=village.z+186;
  const valleyLifts=[{z:length-211,side:1,chair:false},{z:length-88,side:-1,chair:true}];
  // Parallel glades turn into village lanes. Hold them straight across the
@@ -133,7 +149,7 @@ function falconRidge(){
  }
  const base=z=>.626+.105*cos(z*.011)+.063*sin(z*.017);
  const ys=[0],ds=[0],xs=[0];
- const center=z=>sample(xs,z),piste=z=>center(z)*.42,along=z=>sample(ds,z);
+ const center=z=>sample(xs,z),piste=z=>pass(z)?.x??center(z)*.42,along=z=>sample(ds,z);
  function sample(a,z){
   const t=clamp(z,0,length-1e-6),i=Math.floor(t);
   return mix(a[i],a[i+1],t-i);
@@ -160,8 +176,8 @@ function falconRidge(){
     blend(base(z),730,155);
    }else if(j===lake){
     blend(.89,0,17);blend(0,64,26);blend(base(z),212,185);
-   }else if(j.kind==='Roller'){
-    blend(.64,0,24);blend(.53,45,43);blend(base(z),184,150);
+   }else if(j===roll){
+    blend(.88,0,54);blend(.54,146,80);blend(.73,242,68);blend(base(z),351,70);
    }else if(j.kind==='Table'){
     blend(.48,0,9);blend(.32,40,23);blend(.51,64,56);blend(base(z),172,185);
    }else{
@@ -171,7 +187,9 @@ function falconRidge(){
   }
   grade*=1-smooth((z-length+198)/142);
   const x=46*bell(z-1430,156)-54*bell(z-2220,140)+40*bell(z-3220,125)-42*bell(z-4630,140)+43*bell(z-5400,108);
-  ys.push(ys[i-1]-grade);xs.push(x);ds.push(ds[i-1]+hypot(1,grade,.42*(x-xs[i-1])));
+  ys.push(ys[i-1]-grade);xs.push(x);
+  const px=pass(i)?.x??x*.42,prevX=pass(i-1)?.x??xs[i-1]*.42;
+  ds.push(ds[i-1]+hypot(1,grade,px-prevX));
  }
  function bypass(z){
   const u=z-village.z,v=z-fast.z;
@@ -195,10 +213,16 @@ function falconRidge(){
    const alt=bridge(z,fast.z-321,fast.z+612,base(fast.z-321),1.45);
    h=mix(h,alt,smooth((-x-36)/38));
   }
+  const p=pass(z);
+  if(p){
+   const wall=abs(x-p.x)-p.width;
+   const ridge=92+34*cos(z*.037+x*.016)+24*sin(x*.071-z*.021)+9*cos(x*.19+z*.14);
+   h+=p.approach*(1-p.open)*smooth(wall/48)*(1-smooth((wall-68)/130))*ridge;
+  }
   h+=rangeHeight(x,z);
   const bed=river(z);
   if(bed)h+=bed.depth*4.15*smooth((abs(x-bed.x)-bed.radius)/5.3);
-  const d=abs(x-center(z));
+  const d=abs(x-center(z))*(p?1-p.approach*(1-p.open):1);
   return h+smooth((d-107)/42)*(11+sin(x*.11-z*.053)*3)+smooth((d-150)/69)*(54+13*cos(z*.048));
  }
  function limit(x,z,qualified=false){
@@ -209,7 +233,7 @@ function falconRidge(){
   return 200+60*lane*smooth((u+188)/90)*(1-smooth((u-814)/164));
  }
  return {falcon:true,s,length,half,distance:ds[length],drop:-ys[length],center,piste,along,height,
-  forest:()=>false,bypass,jumps,woods:[],lake,range,village,fast,limit,river,lift,woodsDensity,shelf,rangeHeight,home,homeLanes,gladeDensity,archZ,valleyLifts};
+  forest:()=>false,bypass,jumps,woods:[],lake,range,village,fast,limit,river,lift,woodsDensity,shelf,rangeHeight,roll,pass,home,homeLanes,gladeDensity,archZ,valleyLifts};
 }
 const skyfall=glacier(),falcon=falconRidge();
 const hill=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mountain')!=='skyfall'?falcon:skyfall;
@@ -273,7 +297,7 @@ function skier(start=0,course=hill){
  const hill=course;
  const z=start?hill.jumps[start-1].start:0,x=0;
  return {course,index:0,start,x,z,y:hill.height(x,z),a:0,yaw:0,tilt:0,
-  speed:0,peak:0,turn:0,lean:0,slip:0,tuck:0,edge:0,brake:0,sharp:0,stroke:0,stop:false,side:1,
+  speed:0,peak:0,turn:0,lean:0,slip:0,tuck:0,edge:0,brake:0,sharp:0,stroke:0,stop:false,sliding:false,side:1,
   air:0,vy:0,vx:0,vz:0,clock:0,finished:false,trail:[],landed:0,flight:null,latest:null,log:[],
   next:start?start-1:0,trees:false,attempt:0,started:false,overdrive:false,cracks:[],breakup:null};
 }
@@ -287,7 +311,13 @@ function advance(r,k){
   r.z+=dt*r.speed;r.y=h(x,r.z);r.tuck=step(r.tuck,0,6);r.brake=1;r.yaw=step(r.yaw,0,5);r.lean=step(r.lean,0,5);return;
  }
  r.clock+=dt;r.stroke=max(0,r.stroke-dt);r.landed=max(0,r.landed-dt);
- if(k.stop&&!r.air){r.stop=true;r.side=r.turn<0?-1:1;r.stroke=0}
+ const channel=hill.pass?.(z);
+ const icePass=!!channel;
+ const sliding=!!(icePass&&(k.slide||k.stop));
+ if(sliding&&!r.sliding)r.side=r.turn<0?-1:1;
+ r.sliding=sliding;
+ if(icePass)r.stop=false;
+ if(k.stop&&!icePass&&!r.air){r.stop=true;r.side=r.turn<0?-1:1;r.stroke=0}
  if(hill.fast&&z>=hill.fast.z+400&&z<=hill.fast.z+550&&abs(x-hill.bypass(z))<11&&!r.air)r.overdrive=true;
  const cap=(hill.limit?.(x,z,r.overdrive)??200)/3.6;
  if(k.push&&!r.stroke&&!r.air&&(!r.stop||!r.speed)){
@@ -295,20 +325,33 @@ function advance(r,k){
   r.started=true;r.stop=false;r.stroke=.69;r.speed=min(cap,r.speed+3.4);
  }
  const steer=clamp(k.steer||0,-1,1);
- const jump=k.jump&&!r.stop&&!r.air&&r.speed>1;
+ const jump=k.jump&&!r.stop&&!sliding&&!(channel?.u>299&&channel.u<452)&&!r.air&&r.speed>1;
  const ground=!r.air&&!jump;
  r.brake=step(r.brake,+!!(k.brake&&!r.stop),11);
- r.tuck=step(r.tuck,+!!(k.tuck&&!k.brake&&!r.stop),9);
- r.edge=clamp(r.edge+dt*(r.stop&&ground?3.8:-4.8));
- r.sharp=step(r.sharp,k.sharp&&ground&&!r.stop?clamp(abs(steer)*2):0,17);
+ r.tuck=step(r.tuck,+!!(k.tuck&&!sliding&&!k.brake&&!r.stop),9);
+ r.edge=clamp(r.edge+dt*((r.stop||sliding)&&ground?3.8:-4.8));
+ r.sharp=step(r.sharp,k.sharp&&ground&&!r.stop&&!sliding?clamp(abs(steer)*2):0,17);
  r.lean=step(r.lean,r.stop?0:steer,7);
  const off=x-center(z),edge=smooth((abs(off)/half-.78)/.22);
  if(!r.stop&&ground){
   const rate=(1.56-.016*r.speed)*(1+1.38*r.sharp)*(1-.28*r.tuck);
   r.turn=step(r.turn,steer*rate,13+15*r.sharp);
   r.a=clamp(r.a+r.turn*dt,-1.38,1.38);
-  if(edge)r.a=step(r.a,atan((center(z+1)-center(z-1))*.5)-Math.sign(off)*.67,8*edge);
+  if(!channel&&edge)r.a=step(r.a,atan((center(z+1)-center(z-1))*.5)-Math.sign(off)*.67,8*edge);
  }else r.turn=0;
+ if(channel){
+  const {u,x:cx,width,pinch,approach,open}=channel;
+  const tangent=atan(((hill.pass(z+1)?.x??0)-(hill.pass(z-1)?.x??0))*.5);
+  const offset=x-cx,reach=max(.33,width-1.5);
+  // Retain steering in the open chamber. The side walls turn the skis
+  // back into the channel and the throat funnels them toward daylight.
+  const wall=smooth((abs(offset)/reach-.34)/.66);
+  const guide=atan(-offset/max(12,reach*1.5));
+  const align=pinch*(1-smooth((u-444)/49));
+  const nudge=approach*max(wall,align,sliding?.24:0)*(1-open);
+  r.a=step(r.a,tangent+guide,nudge*(5+align*11));
+  r.a=clamp(r.a,tangent-1.05,tangent+1.05);
+ }
  const dx=sin(r.a),dz=cos(r.a);
  const gx=(h(x-.65,z)-h(x+.65,z))/1.3,gz=(h(x,z-.65)-h(x,z+.65))/1.3;
  const grade=gx*dx+gz*dz,ratio=1/hypot(1,grade);
@@ -321,7 +364,8 @@ function advance(r,k){
   const nearTop=clamp((r.speed*3.6-198)/2);
   const wind=nearTop**2*5.5*(1-smooth((cap*3.6-200)/12));
   const drag=wind+(road?max(0,r.speed-30)*0.94:0)+.35+.00194*r.speed**2*(1-(.58+(hill.falcon?.20:.08)*(1-smooth((grade-.2)/.23)))*r.tuck);
-  const loss=drag+r.brake*9.8+abs(steer)*.4+r.sharp*r.speed*.30+(16+.88*r.speed)*smooth(r.edge)
+  const edgeLoss=r.stop?16+.88*r.speed:max(0,r.speed-16)*.93;
+  const loss=wind+(drag-wind)*(icePass?.54:1)+r.brake*(icePass?2:9.8)+abs(steer)*.4+r.sharp*r.speed*.30+edgeLoss*smooth(r.edge)
    +(r.trees?max(0,r.speed-9)*1.4:0);
   r.slip=step(r.slip,r.stop?0:gravity*(gx*dz-gz*dx)/((1+gx*gx+gz*gz)*grip),grip);
   r.speed=clamp(r.speed+dt*(gravity*grade*ratio-loss),0,cap);
@@ -338,6 +382,20 @@ function advance(r,k){
  const mid=center(r.z),raw=x+r.vx*dt;
  r.x=clamp(raw,mid-half,mid+half);
  if(raw!==r.x){r.vx=0;r.a=-Math.sign(raw-mid)*.6}
+ const nextPass=hill.pass?.(r.z);
+ if(nextPass){
+  const {x:cx,width,pinch,open}=nextPass;
+  const clearance=min(width-.43,2.6+min(2,r.air*.48));
+  const bound=max(.18,width-clearance);
+  const side=Math.sign(r.x-cx);
+  if(abs(r.x-cx)>bound){
+   const correction=abs(r.x-cx)-bound;
+   r.x=cx+side*bound;
+   r.speed*=exp(-.009*min(.6,correction));
+   r.vx=(r.x-x)/dt;
+  }
+  if(pinch>.98&&open>.03)r.a=step(r.a,0,10*(1-open));
+ }
  const floor=h(r.x,r.z);
  const launch=ground&&r.speed>13&&r.y+r.vy*.10-.04905>h(x+r.vx*.1,z+r.vz*.1)+.018;
  // Apply a late tap before testing contact, even on the first shallow
@@ -345,7 +403,12 @@ function advance(r,k){
  if(k.jump&&r.flight&&!r.flight.manual&&!r.flight.boosted&&r.flight.time<.14){
   r.flight.boosted=true;r.vy+=5.5*Math.sqrt(r.speed/20);
  }
- const flightY=r.y+(r.vy-4.905*dt)*dt;
+ let flightY=r.y+(r.vy-4.905*dt)*dt;
+ if(nextPass&&nextPass.u>=-115&&nextPass.u<=445){
+  // Even an early manual pop must clear the descending tunnel roof.
+  const headroom=max(0,nextPass.roof-3.15);
+  if(flightY>floor+headroom){flightY=floor+headroom;r.vy=min(r.vy,(floor-r.y+r.air)/dt-2)}
+ }
  if((!ground||launch)&&flightY>floor-.002){
   if(!r.flight)r.flight={x,z,height:0,time:0,distance:0,manual:!!jump,boosted:false,feature:null,
    launchX:r.vx,bank:0,drift:0,eagle:0,daffy:0,pose:0,phase:0,flip:0,flips:0};

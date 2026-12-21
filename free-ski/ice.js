@@ -131,6 +131,18 @@ snowSurface.onBeforeCompile=shader=>{
  float farD=distance(snowPos,cameraPosition);
  float grain=fract(sin(dot(floor(p*19.),vec2(37.41,29.14)))*832.31);
  float ribs=sin(p.x*43.+.4*sin(p.y*.55));
+ ${hill.falcon?`
+ // Refracted light collects in bright veins along the ice.
+ float cold=smoothstep(1610.,1740.,p.y)*(1.-smoothstep(2283.,2316.,p.y));
+ if(cold>0. && diffuseColor.r<.32){
+  vec2 q=p*vec2(.57,.31);
+  q+=.54*sin(q.yx*1.13+sin(q*.72));
+  float beam=.5+.5*cos(q.x*.57+q.y*.46+sin(q.y*.36));
+  float line=abs(sin(q.x*1.09+sin(q.y))+sin(q.y*1.21-.44*q.x));
+  float glint=(1.-smoothstep(.0,.083,line))*(1.-smoothstep(25.,86.,farD));
+  diffuseColor.rgb+=vec3(.18,.43,.49)*cold*(beam*beam*.24+glint*.46);
+  ribs=0.;
+ }`:''}
  diffuseColor.rgb*=1.+(.021*ribs+.066*(grain-.5))*(1.-smoothstep(5.,29.,farD));
  diffuseColor.rgb+=.017*sin(p.x*1.47+p.y*.04+1.34*cos(p.x*.3+p.y*.34))*(1.-smoothstep(17.,113.,farD));`);
 };
@@ -166,6 +178,10 @@ function townLanes(z){
 function inGlade(x,z,pad=0){
  return hill.falcon&&hill.homeLanes(z).some(([cx,w])=>abs(x-cx)<w+pad);
 }
+function unmarked(z){
+ return hill.falcon&&(z>=hill.shelf.z-530&&z<=hill.shelf.z+550||
+  z>=hill.home.z-36||!!hill.pass(z));
+}
 function poleClear(x,z,main){
  const fork=hill.bypass(z);
  if(inTown(z)||inGlade(x,z,1.8))return false;
@@ -183,16 +199,27 @@ function tileAt(begin,end){
   const z=mix(begin,end,i/rows),mid=hill.center(z),fork=hill.bypass(z),lake=(z-hill.lake.z)/hill.s;
   const bed=hill.river?.(z),lanes=inTown(z)?townLanes(z):null;
   const glades=hill.falcon?hill.homeLanes(z):[];
+  const pass=hill.pass?.(z),bare=unmarked(z);
+  const approach=hill.falcon&&z<hill.shelf.z+24&&z>hill.shelf.z-530;
   for(let q=0;q<=cols;q++){
    const j=q-cols/2,x=j*2.65+Math.sign(j)*max(0,abs(j)-53)**2*1.37;
    const n=i*(cols+1)+q,off=abs(x-mid),d=abs(x-mid*.42);
    const side=abs(x-mid-fork);
    const rough=smooth((off-hill.half+40)/72);
    const hue=.024*sin(x*.28+sin(z*.1))+.035*cos(x*.08-z*.08);
-   const edge=bell(d-20,1.27)*.49;
-   const groom=1-smooth((d-18)/6);
+   const edge=bare?0:bell(d-20,1.27)*.49;
+   const groom=pass?0:1-smooth((d-(approach?7:18))/(approach?3:6));
    const shade=rough*(.21+.13*sin(x*.17+z*.045))+hue*(1-.74*groom);
    let R=.82+groom*.064-shade-edge,G=.925-shade-edge*.35,B=1-shade*.55;
+   if(pass){
+    const wall=abs(x-pass.x)-pass.width;
+    const tone=.04*sin(z*.46+x*.55)+.055*cos(z*.08-x*.2)+.035*cos(z*.18+x*.71);
+    const rock=smooth(wall/24)*(1-smooth((wall-32)/37))*pass.approach*(1-pass.open);
+    R-=rock*(.61+tone);G-=rock*(.49+tone);B-=rock*.30;
+    const wet=smooth((pass.u+268)/125)*(1-smooth((pass.u-443)/43))*(1-smooth(wall/4));
+    const frost=.19*bell(wall+1,1.6);
+    R=mix(R,.064+tone*.45+frost,wet);G=mix(G,.49+tone+frost,wet);B=mix(B,.79+tone,wet);
+   }
    const ridge=hill.rangeHeight?.(x,z)||0;
    if(ridge>1){
     const cap=smooth((ridge+13*cos(x*.087)-45)/42);
@@ -275,9 +302,12 @@ function tileAt(begin,end){
      if(random()>density*.8)continue;
      const v=z+random()*4.5,bank=hill.river(v);
      const x=hill.center(v)+side*(row*6.15+random()*5.9);
-     if(abs(x-hill.piste(v))<25||abs(x-hill.center(v)-hill.bypass(v))<15)continue;
+     const shelfRun=!glade&&v<hill.shelf.z+23;
+     const gap=shelfRun?11.6+9*smooth((v-hill.shelf.z+24)/47):25;
+     if(abs(x-hill.piste(v))<gap||hill.bypass(v)&&abs(x-hill.center(v)-hill.bypass(v))<15)continue;
      if(bank&&abs(x-bank.x)<bank.radius+7)continue;
      const h=(9+random()*11)*(.77+.23*density);
+     if(shelfRun&&abs(x-hill.piste(v))<9+h*.235)continue;
      if(glade&&(inGlade(x,v,h*.25+1)||abs(x)<32&&[-504,-248,-48].some(t=>abs(v-hill.home.z-t)<7)))continue;
      if(row<18)pine(b,x,v,h);
      else{
@@ -290,6 +320,7 @@ function tileAt(begin,end){
    }
   }
   for(let z=Math.ceil(begin/35)*35;z<end&&z<hill.length;z+=35){
+   if(unmarked(z))continue;
    const post=hill.piste(z)+side*21;
    if(poleClear(post,z,true)&&(!hill.range||z<hill.range.z+46||z>hill.range.z+491)&&!hill.river?.(z)&&
       (z<hill.lake.z+90||z>hill.lake.z+223))marker(b,post,z,blue);
@@ -345,6 +376,7 @@ function waypoints(){
  for(const j of hill.jumps){
   const z=j.z,root=group(resort),b=batch(root);
   tiles.push({tile:root,begin:z-370,end:z+45});
+  if(j===hill.roll||j===hill.shelf||j===hill.home)continue;
   for(const s of [-1,1]){
    if(hill.falcon&&!j.big){
     marker(b,s*11,z,teal,2.7);

@@ -1,6 +1,6 @@
 'use strict';
 let selected=0,r=skier(),menu=true,prev=0,bank=0,pad=null,old=[],retry=0,sectionHold=0,best=0;
-const panel=$('panel'),keys=new Set(),pressed=new Set(),poll=SnowRemote.reader(),sectionRetry=SnowRemote.reader(()=>8);
+const panel=$('panel'),keys=new Set(),pressed=new Set(),poll=SnowRemote.reader(()=>9),sectionRetry=SnowRemote.reader(()=>8);
 const mountainName=hill.falcon?'Falcon Ridge':'Skyfall Glacier';
 document.title=mountainName+' · SnowWorld Free Ski';
 document.querySelector('h1').innerHTML=hill.falcon?'Falcon<br><em>Ridge</em>':'Skyfall<br><em>Glacier</em>';
@@ -135,12 +135,16 @@ function input(t){
   else if(tap[1]||tap[6]||hit('Enter','Space','KeyZ'))go();
   return;
  }
- if(state.fire||retry&&t-retry>=600){go(selected);return}
- if(legacy&&tap[3]||section.fire||sectionHold&&t-sectionHold>=600){go(r.attempt||r.next+1);return}
+ if(state.fire||retry&&t-retry>=600){go(0);return}
+ if((legacy&&tap[3])||section.fire||(sectionHold&&t-sectionHold>=600)){
+  // The approach to the next feature belongs to that section too.
+  const next=hill.jumps[r.next];
+  go(next&&r.z>=next.start?next.i+1:r.attempt||1);return;
+ }
  return {steer:held('KeyA','ArrowLeft')-held('KeyD','ArrowRight')-axis(0),look:held('KeyJ')-held('KeyK')-axis(2),tilt:-axis(3),
   push:tap[6]||hit('KeyZ'),tuck:buttons[7]||held('KeyX','ArrowUp'),brake:buttons[5]||held('KeyR','ArrowDown'),
   flip:buttons[1]||held('KeyQ'),eagle:buttons[legacy?0:6]||held('KeyE'),daffy:buttons[2]||held('KeyC'),
-  sharp:buttons[skiProfile.sharp]||held('ShiftLeft','ShiftRight'),stop:tap[skiProfile.stop]||hit('KeyY'),jump:tap[skiProfile.jump]||hit('Space','KeyL')};
+  sharp:buttons[skiProfile.sharp]||held('ShiftLeft','ShiftRight'),slide:buttons[skiProfile.stop]||held('KeyY'),stop:tap[skiProfile.stop]||hit('KeyY'),jump:tap[skiProfile.jump]||hit('Space','KeyL')};
 }
 function tricks(f){
  if(!f?.eligible)return '';
@@ -154,26 +158,26 @@ function hud(){
  const j=hill.jumps[r.next],d=j?hill.along(j.z)-hill.along(r.z):hill.distance-hill.along(r.z);
  const f=r.flight||r.latest,inFlight=!!r.flight;
  $('fill').style.width=100*hill.along(r.z)/hill.distance+'%';
- const crossing=r.flight?.feature;
+ const crossing=r.flight?.feature,pass=hill.pass?.(r.z);
  write('upnext',crossing?crossing.name+'   ·   '+crossing.kind:(j?'0'+(j.i+1)+'  '+j.name:'Finish')+'   ·   '+metres(d));
  const bypass=j?.side&&j.z-r.z<510;
- write('tip',crossing?'':r.trees?'Deep snow':bypass?(j.side>0?'← Bypass left':'Bypass right →')+'   /   '+(j===hill.village?'Village trail':j===hill.fast?'260 km/h chute':'Forest jump'):j&&d<450?j.kind+(hill.falcon&&!j.big?'  ·  Teal line':'  ·  Jump at orange line'):'');
+ write('tip',pass?(pass.u>307?'Narrow exit ahead':pass.u<30?'Snow Roll   /   Ice tunnel':'Snow Roll   /   Crevasse'):crossing?'':r.trees?'Deep snow':bypass?(j.side>0?'← Bypass left':'Bypass right →')+'   /   '+(j===hill.village?'Village trail':j===hill.fast?'260 km/h chute':'Forest jump'):j&&d<450?j.kind+(hill.falcon&&!j.big?'  ·  Teal line':'  ·  Jump at orange line'):'');
  write('km',String(Math.round(r.speed*3.6)));
  $('meter').style.setProperty('--pct',min(100,r.speed*360/(hill.limit?.(r.x,r.z,r.overdrive)??200))+'%');
- write('motion',r.finished?'Finished':r.air>.2?f?.landing?'Landing':f?.eligible?'Trick zone':'Airborne':r.stop?'Hockey stop':r.sharp>.4?'Sharp turn':r.brake>.35?'Pizza brake':r.tuck>.5?'Tuck':'Free ski');
+ write('motion',r.finished?'Finished':r.air>.2?f?.landing?'Landing':f?.eligible?'Trick zone':'Airborne':r.sliding?'Ice slide':r.stop?'Hockey stop':r.sharp>.4?'Sharp turn':r.brake>.35?'Pizza brake':r.tuck>.5?'Tuck':'Free ski');
  $('air').hidden=!(inFlight?f.time>.22:f&&r.clock-f.when<4.4);
  if(!$('air').hidden){
   write('jumpName',f.ice?'Ice fracture':tricks(f)||(f.feature?.name||'Free jump')+(inFlight?'  ·  In flight':'  ·  Landed'));
   write('range',metres(f.distance));
   write('flight',f.time.toFixed(1)+' s   ·   '+metres(inFlight?r.air:f.height)+(inFlight?' above snow':' peak'));
  }
- const prompt=r.finished?'':r.stop||r.started&&!r.air&&r.speed<.5?(pad?'ZL':'Z')+'  Pole push to resume':!inFlight&&j&&d<26&&abs(r.x)<25?(pad?(skiProfile.classic?'L':'B'):'Space')+'   Jump':'';
+ const prompt=r.finished?'':r.stop||r.started&&!r.air&&r.speed<.5?(pad?'ZL':'Z')+'  Pole push to resume':!pass&&!inFlight&&j&&d<26&&abs(r.x)<25?(pad?(skiProfile.classic?'L':'B'):'Space')+'   Jump':'';
  $('pop').hidden=!prompt;write('pop',prompt);
- write('hint',inFlight&&f.eligible?(f.landing?'Automatic landing':pad?'A  Flip   •   '+(skiProfile.classic?'B':'ZL')+'  Eagle   •   Y  Daffy':'Q  Flip   •   E  Eagle   •   C  Daffy'):pad?'ZR  Tuck    •    '+(skiProfile.classic?'L  Jump    •    X':'B  Jump    •    Hold −')+'  Retry jump':'X  Tuck    •    Space  Jump    •    Hold F  Retry jump');
+ write('hint',pass?'Hold '+(pad?(skiProfile.classic?'Y':'L'):'Y')+' to slide sideways and slow down':inFlight&&f.eligible?(f.landing?'Automatic landing':pad?'A  Flip   •   '+(skiProfile.classic?'B':'ZL')+'  Eagle   •   Y  Daffy':'Q  Flip   •   E  Eagle   •   C  Daffy'):pad?'ZR  Tuck    •    '+(skiProfile.classic?'L  Jump    •    X':'B  Jump    •    Hold −')+'  Retry jump':'X  Tuck    •    Space  Jump    •    Hold F  Retry jump');
 }
 function render(delta,t){
  if(!menu)hud();
- iceImpacts(r);riverImpacts(r);pose(r,hill,t);tracksBehind(r,hill);view(r,menu,delta);cableCars(t);
+ cavernLight(r);iceImpacts(r);riverImpacts(r);pose(r,hill,t);tracksBehind(r,hill);view(r,menu,delta);cableCars(t);
  renderer.render(scene,camera);
 }
 function frame(t){

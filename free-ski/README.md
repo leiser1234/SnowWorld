@@ -4,17 +4,17 @@ Open [index.html](index.html) in a desktop WebGL 2 browser. The standalone game 
 
 ## Falcon Ridge
 
-The default mountain is 10.32 km long with a 6,227 m vertical drop. It starts on a 1.86 grade (about 62 degrees). The three orange launches have long, steep landing zones. Four teal sections offer smaller jumps with different profiles.
+The default mountain is 10.43 km long with a 6,306 m vertical drop. It starts on a 1.86 grade (about 62 degrees). The three orange launches have long, steep landing zones. Three smaller sections and an ice pass break up the descent.
 
 | Section | What to try |
 | --- | --- |
 | 01 Bell Tower | Stay straight and tuck to fly above the village and moving gondolas. The left bypass is a groomed diagonal ski trail into Zermatt. At the crossing, turn downhill to ski beneath the stone arch on the straight trail. Two narrower lanes weave between lodges. The gondola spans the village 196 m beyond the lip, 46 m above the middle of the trail. |
-| 02 Snow Roll | Ride the rounded crest without a pop, then replay it with one. |
+| 02 Snow Roll | Traverse from right to left into the ice tunnel and turn back through a widening crevasse. Hold the hockey stop button (L, Torsten Y, keyboard Y) for a controlled sideways slide. Release it for speed. The passage narrows to a 3.3 m opening before Glasswater. |
 | 03 Glasswater | Land on the lake for spreading surface cracks. It remains solid. |
 | 04 Sawtooth | Aim at the middle saddle of the mountain chain and tuck for the crossing. Two lower ridges extend down both flanks. |
-| 05 Wind Shelf | Launch between the pines and land on the river ice. Fractures race ahead for three seconds. The banks flatten out before Overdrive. |
+| 05 Wind Shelf | Follow an unmarked narrow gap in the pines and land on the wider river ice. Fractures race ahead for three seconds. The banks flatten out before Overdrive. |
 | 06 Overdrive | Launch straight ahead or take the orange right bypass and hold ZR. Stay in the chute to carry 260 km/h through the merge and just beyond the last orange marks. |
-| 07 Home Stretch | Follow the turquoise dashes to the tree trails on either side. Carve into and out of the glades or follow the lanes through the village under a gondola and an open chairlift. Both lanes return to the finish straight. |
+| 07 Home Stretch | Follow the turquoise dashes to the tree trails on either side. Carve into and out of the glades or follow the lanes through the village under a gondola and an open chairlift. The trail markings end at the village. Both lanes return to the finish straight. |
 
 ## Torsten Button profile
 
@@ -54,8 +54,8 @@ The blue posts mark the main route. Take the orange side trail to the left at Ti
 | Sharper turn | Y and steer | Shift and steer |
 | Brake | R | R or down |
 | Hockey stop | L | Y |
-| Retry latest jump | Hold − for 0.6 s | Hold F for 0.6 s |
-| Restart selected run | Hold + (#9) for 0.6 s | Hold T for 0.6 s |
+| Retry current section | Hold − for 0.6 s | Hold F for 0.6 s |
+| Restart mountain from summit | Hold + (#9) for 0.6 s | Hold T for 0.6 s |
 | Pause / controls | X | Esc |
 
 Push off again after a hockey stop. Click the SnowWorld logo to return to the start selector. The longest flight persists in local storage for this page and browser profile if storage is available.
@@ -66,6 +66,7 @@ Run `node checks.cjs` to verify both mountains. The suite checks 246 straight Fa
 
 - `village.js` builds the village and both mountains’ impact cracks. The new profile is in `falconRidge()` with grades measured as vertical drop per horizontal metre. `timeToSnow()` probes the predicted surface intersection. Landing grades are gameplay calibration, not a real-world safety model.
 - `glacier.js` contains the terrain and 120 Hz simulation. The original Skyfall dimensions use metres. Positive Z is downhill, positive X is skier's left and Y is up. Scale all three axes together to make the marked 3D line three times Knife Edge's measured 3,098.4444 m. The path any skier actually follows can be shorter or longer.
+- Snow Roll uses shared cross sections in glacier.js for the skier, chase camera and vault in crevasse.js. The side walls guide the skier through the throat. Glasswater practice begins beyond the exit.
 - On both mountains wind resistance rises over the last 2 km/h before 200 km/h. A more efficient tuck on shallow terrain keeps travel time close to the original. Overdrive still has a 260 km/h bypass. Steering follows the Racing model, with assistance in the outer 22% of each half-width. Local pitch and lateral slip come from the height field. A look-ahead checks for natural lift. Manual jump adds 5.5 times the square root of speed in m/s divided by 20 to vertical speed. A natural launch accepts one impulse in its first 0.14 seconds. Flight uses gravity of 9.81 m/s² and carries horizontal velocity. The speedometer retains takeoff ski speed during flight. Landings are automatic.
 - Each launch has an approach grade, a lip grade and a steep face. Sky Hook has a negative lip grade, sending the skis uphill. The two bypasses average nearby heights outside the forest. Distances in the flight readout use horizontal displacement and height is clearance over the surface.
 - `ice.js` draws the terrain, trees, towers, lifts, markings and lake. `rider.js` animates the skier and chase camera. `descent.js` handles input, audio, the run summary and the personal record. The structure follows SnowWorld Racing but has no gates, race timer limits, or multiplayer dependency.
