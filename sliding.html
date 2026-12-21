@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowWorld • Sliding</title>
+<link rel="stylesheet" href="slide.css">
+</head>
+<body>
+<canvas id="snow" aria-label="SnowWorld sliding track"></canvas>
+<main>
+ <div class="top">
+  <div class="plate course"><svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#136585"/><path fill="white" d="M3 35 16 14l5 8L29 8l16 27Z"/><path fill="#4dcee0" d="M23 24 29 13 38 28 29 22l-3 4Z"/><path fill="#ff5437" d="m3 35 43-5-2 6H5Z"/></svg>
+   <div><small id="sportTitle">SNOWWORLD &nbsp;/&nbsp; BOBSLED</small><b id="section">Whistler</b></div>
+   <button id="course" title="Switch course before the first push" aria-label="Switch course">K  ·  Course  ›</button>
+  </div>
+  <div class="plate clock"><small id="clockTitle">TIME TRIAL</small><b id="time">0:00.00</b></div>
+  <button id="settings" aria-label="Pause and controls" title="Pause and controls (Esc)">Ⅱ</button>
+ </div>
+ <div id="progress"><div></div><i></i><i></i><i></i><i></i><i></i></div>
+ <div id="flash" hidden></div>
+ <div id="hold" hidden></div>
+ <div class="bottom">
+  <div class="plate speed"><b id="speed">0</b> <small>KM/H</small><div id="gauge"></div><small id="bankAngle" hidden></small></div>
+  <div class="center">
+   <div id="ready">
+    <div id="details">1,450 m &nbsp; • &nbsp; 16 curves &nbsp; • &nbsp; 152 m drop</div>
+    <div class="choice plate" id="choices"><button id="solo">Solo</button><button id="team">Co-op</button><button id="match">Competition</button><button id="sport">Bobsled ›</button></div>
+    <button id="go">Start push <span>Space</span></button>
+   </div>
+   <div id="action" hidden></div>
+   <div id="tips"></div>
+  </div>
+  <button id="view" class="plate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span>Chase</span></button>
+ </div>
+</main>
+<dialog id="menu">
+ <button class="close" id="close" aria-label="Close">×</button>
+ <small id="venue"></small>
+ <h1>How to drive</h1>
+ <p id="devices"></p>
+ <table><thead><tr><th>Action</th><th>Pilot</th><th>Brakeman</th><th>Gamepad</th></tr></thead><tbody>
+ <tr><td>Run</td><td>A / D</td><td>← / →</td><td>ZL / ZR</td></tr>
+ <tr><td>Load</td><td>Space</td><td>↑</td><td>A</td></tr>
+ <tr><td>Steer</td><td>A / D</td><td>—</td><td>Left stick</td></tr>
+ <tr><td>Shift weight</td><td>—</td><td>← / →</td><td id="weight"></td></tr>
+ <tr><td>Brake</td><td>—</td><td>↓</td><td>R</td></tr>
+ </tbody></table>
+ <p id="help"></p>
+ <p>Before the first run, use K or X for course, M or D-pad left/right for mode and S or D-pad up/down for sport. Co-op shares one bobsled. Competition uses separate runs.</p>
+ <p>Alternate strides, then load in the green zone from 40 to 49 m. A missed load costs speed. Tuck is automatic.</p>
+ <p>Steer gently into bends and release before the exit. Riding the bank is normal. Hitting the rim costs speed. The brakeman shifts toward the turn to keep the sled below the rim. Brake sparingly. The sled brakes automatically after the finish.</p>
+ <p id="extra"></p>
+ <div class="controls"><button id="resume">Resume</button><button id="reset">Back to start</button><a href="index.html">Choose another game</a><a href="remote.html" target="_blank" rel="noopener">Controller test</a></div>
+</dialog>
+<aside id="result" hidden>
+ <small id="finishTitle">SNOWWORLD</small>
+ <h1 id="total"></h1><p id="record"></p>
+ <div id="stats"></div>
+ <button id="again">Back to start</button>
+</aside>
+<noscript>Enable JavaScript to play SnowWorld.</noscript>
+<script src="three.min.js"></script>
+<script src="snow-remote.js"></script>
+<script src="slide-physics.js"></script>
+<script src="slide-resort.js"></script>
+<script src="slide-track.js"></script>
+<script src="slide-sled.js"></script>
+<script src="slide.js"></script>
+</body></html>

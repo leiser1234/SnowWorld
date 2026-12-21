@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnowWorld · Controller test</title>
+<style>
+@font-face{font-family:Nunito;src:url(Nunito.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(165deg,#cae6fa,#ecf6ff 50%,#d8ebf9);min-height:100vh;color:#122f4b;font:650 16px/1.4 Nunito,system-ui,sans-serif}
+main{width:min(930px,94%);margin:auto;padding:clamp(16px,5vh,65px) 0}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin:0 4px 18px}
+.brand{font-weight:1000;letter-spacing:-1px;font-size:23px;font-style:italic}
+.brand svg{vertical-align:middle;margin-right:6px}
+#status{font-size:14px;display:flex;align-items:center;gap:9px}
+#status:before{content:"";width:10px;height:10px;background:#c68111;border-radius:50%}
+#status.live:before{background:#128161}
+article{background:white;box-shadow:0 12px 48px #1944681c;border-radius:24px;overflow:hidden}
+section{display:grid;grid-template-columns:1fr 1fr}
+figure{margin:0;background:linear-gradient(#17446a,#0d2b4b);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white}
+figure svg{width:100%;max-width:400px}
+figcaption{font-size:14px;text-align:center;color:#d8edff}
+figcaption b{color:#ffda67}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,33px);font-weight:950;letter-spacing:-1px}
+h2{font-size:19px;font-weight:900}
+.setup,.monitor{padding:clamp(20px,3vw,34px)}
+#hint{min-height:3em;margin:9px 0 18px}
+button,select{font:800 15px Nunito,system-ui;border-radius:10px;border:none;background:#e6f1fb;color:#12395d;padding:11px 16px;cursor:pointer}
+#learn{color:white;background:#0366ac}
+button:disabled{cursor:default;opacity:.5}
+button:not(:disabled):hover{filter:brightness(.92)}
+#feedback{color:#026751;margin:10px 0 0;min-height:1.4em;font-weight:800}
+#meter{height:7px;background:#e3edf6;overflow:hidden;border-radius:10px;margin-top:9px}
+#bar{height:100%;background:#07856e;transform-origin:left;transform:scaleX(0)}
+.binding{border-top:1px solid #dee9f2;margin-top:20px;padding-top:16px}
+#saved{color:#155b90}
+#device,footer,.sub{font-size:14px;color:#4e6880}
+#device{margin-top:9px;overflow-wrap:anywhere}
+#buttons,#axes{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#buttons span,#axes span{background:#eef5fb;padding:7px;border-radius:8px;min-width:37px;text-align:center;font-variant-numeric:tabular-nums}
+#buttons span.on{color:white;background:#007960}
+#axes span{font-size:14px;min-width:107px}
+#last{font-weight:850;color:#155b90}
+footer{margin:16px 6px}
+@media(max-width:690px){section{grid-template-columns:1fr}figure svg{max-width:260px}figure{padding:10px}#hint{min-height:auto}header{margin-bottom:10px}}
+</style>
+<main>
+<header><div class="brand"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path fill="#16578b" d="M0 29 12 9l5 7L25 2l15 27Z"/><path fill="#fff" d="m18 17 7-13 8 14-6-4-3 4-3-3Z"/></svg>SnowWorld</div><div id="status">Waiting for controller</div></header>
+<article>
+<section>
+<figure>
+<svg viewBox="0 0 410 250" role="img" aria-label="Controller highlighting button 9, the plus button on the upper right">
+<defs>
+ <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#718aa2"/><stop offset="1" stop-color="#304864"/></linearGradient>
+ <radialGradient id="cap"><stop stop-color="#3e5066"/><stop offset="1" stop-color="#192938"/></radialGradient>
+ <g id="stick"><circle r="34" fill="#122438"/><circle r="27" fill="url(#cap)" stroke="#79defa" stroke-width="3"/><circle r="20" stroke="#526882" fill="none"/></g>
+</defs>
+<path d="M106 27Q51 22 35 96L16 191Q11 230 37 235Q63 242 84 204L111 164Q206 153 299 164L326 204Q347 242 373 235Q399 230 394 191L375 96Q359 22 304 27Z" fill="url(#shell)" stroke="#a4bcd1" stroke-width="2"/>
+<use href="#stick" x="86" y="81"/><use href="#stick" x="251" y="141"/>
+<path d="M125 107h18v19h19v18h-19v19h-18v-19h-19v-18h19Z" fill="#16283a"/>
+<g fill="#1c2e42" stroke="#95aabd" stroke-width="1">
+<circle cx="326" cy="55" r="16"/><circle cx="355" cy="83" r="16"/><circle cx="326" cy="111" r="16"/><circle cx="297" cy="83" r="16"/>
+<circle cx="150" cy="50" r="11"/><circle cx="260" cy="50" r="11"/>
+<rect x="164" y="74" width="21" height="23" rx="6"/>
+<circle cx="205" cy="116" r="13"/></g>
+<path d="m198 115 7-6 7 6h-2v6h-10v-6Z" fill="none" stroke="white" stroke-width="1.7"/>
+<g fill="white" font-size="15" text-anchor="middle" font-weight="900">
+<text x="326" y="60">X</text><text x="355" y="88">A</text><text x="326" y="116">B</text><text x="297" y="88">Y</text>
+<text x="150" y="55">−</text><text x="260" y="55">+</text><text x="175" y="91">T</text></g>
+<circle cx="260" cy="50" r="18" id="ring" fill="#ffd34f" fill-opacity=".25" stroke="#ffda67" stroke-width="3"/>
+<rect x="224" y="73" width="22" height="24" rx="6" fill="#14283b"/><circle cx="235" cy="85" r="6" fill="white"/>
+<path d="M246 36 224 14H163" stroke="#ffda67" stroke-width="2" fill="none"/>
+<text x="156" y="18" text-anchor="end" fill="#ffda67" font-weight="950" font-size="14">BUTTON #9</text>
+</svg>
+<figcaption><b>+ / Start</b> is the default restart button.</figcaption>
+</figure>
+<div class="setup">
+<h1>Controller test</h1>
+<p id="hint" aria-live="polite">Press A on your gamepad and release it to connect. Keep this tab active.</p>
+<div class="row" style="justify-content:flex-start">
+<button id="learn" disabled>Set restart</button><button id="clear" disabled>Use #9</button>
+</div>
+<div class="binding">
+<div class="row"><b>Restart</b><b id="saved">Unassigned</b></div>
+<div id="meter"><div id="bar"></div></div>
+<p id="feedback" aria-live="polite"></p>
+<p class="sub">Hold for 0.6 seconds to test. Short taps do nothing.</p>
+</div>
+</div>
+</section>
+<div class="monitor">
+<div class="row"><h2>Live inputs</h2><span id="last">No presses yet</span><select id="pick" aria-label="Controller" hidden></select></div>
+<p id="device">Once connected, try any button or move a stick.</p>
+<div id="buttons"></div><div id="axes"></div>
+</div>
+</article>
+<footer>This tester saves your choice in this browser. The three existing games still use their own controls.</footer>
+</main>
+<script src="snow-remote.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const {identity, down, binding, save, reader, defaultButton} = SnowRemote;
+const startHint = $('hint').textContent, startDevice = $('device').textContent;
+let pad, devices = '', selected = null, previous = [], listen = false, candidate = null;
+let released = false, since = 0, read = reader(), count = 0;
+
+function showBinding() {
+  const n = pad && binding(pad);
+  $('saved').textContent = n == null ? 'Unassigned' : 'Button #' + n;
+  $('clear').hidden = !pad || pad.buttons.length <= defaultButton;
+  $('clear').disabled = n == null || n === defaultButton || listen;
+  $('learn').disabled = !pad;
+  $('learn').textContent = listen ? 'Cancel' : 'Set restart';
+  $('hint').textContent = !pad ? startHint : n == null
+    ? 'Click Set restart, then press an unused button twice, releasing it between presses.'
+    : n === defaultButton
+      ? 'Hold + (button #9) until the bar fills. Release it before trying again.'
+      : 'Hold button #' + n + ' to test your saved choice, or select Use #9 to restore the default.';
+  read = reader();
+}
+function finish(message = '') {
+  listen = false;
+  candidate = null;
+  $('feedback').textContent = message;
+  showBinding();
+}
+$('learn').onclick = () => {
+  if (listen) return finish();
+  listen = true;
+  showBinding();
+  released = false;
+  since = performance.now();
+  $('feedback').textContent = '';
+  $('hint').textContent = 'Release all buttons, then press your preferred restart button once.';
+};
+$('clear').onclick = () => finish(save(pad, null) ? 'Button #9 restored.' : 'Restored for this page only.');
+$('pick').onchange = () => { selected = null; };
+function cells(name, length) {
+  $(name).replaceChildren(...Array.from({length}, () => document.createElement('span')));
+}
+function connect(p) {
+  previous = p ? p.buttons.map(down) : [];
+  count = 0;
+  finish();
+  $('status').classList.toggle('live', !!p);
+  $('status').textContent = p ? 'Controller connected' : 'Waiting for controller';
+  $('last').textContent = 'No presses yet';
+  $('device').textContent = p ? p.id + ' · ' + (p.mapping || 'raw') + ' · ' +
+    p.buttons.length + ' buttons · ' + p.axes.length + ' axes' : startDevice;
+  cells('buttons', previous.length);
+  cells('axes', p ? p.axes.length : 0);
+  $('bar').style.transform = 'scaleX(0)';
+  $('ring').setAttribute('fill-opacity', '.25');
+}
+function capture(held, now) {
+  if (!held.length) {
+    released = true;
+    if (now - since > 6000) $('hint').textContent = 'No new input yet. Try another unused button or cancel.';
+    return;
+  }
+  if (held.length > 1) {
+    released = false;
+    candidate = null;
+    $('hint').textContent = 'Multiple buttons detected. Release them and try one at a time.';
+    return;
+  }
+  if (!released) return;
+  released = false;
+  since = now;
+  const n = held[0];
+  if (candidate === null) {
+    candidate = n;
+    $('hint').textContent = 'Button #' + n + ' detected. Release and press the same button again to confirm.';
+  } else if (n !== candidate) {
+    candidate = null;
+    $('hint').textContent = 'Different button detected. Nothing saved. Press the same button twice.';
+  } else {
+    finish(save(pad, n) ? 'Saved. Try holding it now.' : 'Set for this page only. Storage unavailable.');
+  }
+}
+function tick(now) {
+  let pads;
+  try { pads = Array.from(navigator.getGamepads()).filter(p => p && p.connected !== false); }
+  catch {
+    pad = null;
+    connect(null);
+    $('hint').textContent = 'Gamepad access is unavailable. Try opening this page directly in Chrome or Edge on localhost or HTTPS.';
+    return;
+  }
+  const key = pads.map(p => p.index + identity(p)).join('|');
+  if (devices !== key) {
+    devices = key;
+    const old = $('pick').value;
+    $('pick').replaceChildren(...pads.map(p => new Option('Controller ' + (p.index + 1), p.index)));
+    if (pads.some(p => String(p.index) === old)) $('pick').value = old;
+    $('pick').hidden = pads.length < 2;
+  }
+  pad = pads.find(p => String(p.index) === $('pick').value) || null;
+  const next = pad && pad.index + ':' + identity(pad);
+  if (next !== selected) {
+    selected = next;
+    connect(pad);
+  }
+  if (pad) {
+    const pressed = pad.buttons.map(down);
+    const held = [];
+    pad.buttons.forEach((b, i) => {
+      const cell = $('buttons').children[i];
+      cell.classList.toggle('on', pressed[i]);
+      const label = '#' + i + (b.value > 0 && b.value < 1 ? ' · ' + b.value.toFixed(2) : '');
+      if (cell.textContent !== label) cell.textContent = label;
+      if (pressed[i]) {
+        held.push(i);
+        if (!previous[i]) $('last').textContent = 'Last press · #' + i;
+      }
+    });
+    previous = pressed;
+    pad.axes.forEach((v, i) => {
+      const label = 'Axis ' + i + '  ' + v.toFixed(2);
+      const cell = $('axes').children[i];
+      if (cell.textContent !== label) cell.textContent = label;
+    });
+    if (listen) capture(held, now);
+    const test = read(pad, now, !listen && !document.hidden);
+    $('bar').style.transform = 'scaleX(' + test.progress + ')';
+    $('ring').setAttribute('fill-opacity', held.includes(defaultButton) ? '.75' : '.25');
+    if (test.fire) $('feedback').textContent = 'Restart detected · ' + (++count) + ' successful';
+  }
+  requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) finish();
+});
+requestAnimationFrame(tick);
+</script>
+</html>

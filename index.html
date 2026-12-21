@@ -19,10 +19,20 @@ main{width:min(93%,1240px);padding:36px 0;text-align:center}
 h1{display:flex;gap:.17em;align-items:center;justify-content:center;font:italic 1000 clamp(46px,6vw,82px)/1 Nunito,Arial;letter-spacing:-.06em;margin:0;text-shadow:0 4px 0 #0c3751}
 h1 svg{width:1.11em}
 header p{color:#cbf6ff;letter-spacing:.23em;text-transform:uppercase;font-size:13px;margin:18px 0 30px}
-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
 a{--accent:#007978;position:relative;text-decoration:none;display:flex;flex-direction:column;overflow:hidden;text-align:left;background:#fcfeff;color:#0c314d;border:4px solid white;border-radius:26px;box-shadow:0 14px 38px #00264042;transition:transform .18s}
 a:nth-child(2){--accent:#d64520}
 a:nth-child(3){--accent:#1966c2}
+a:nth-child(4){--accent:#ae2451}
+@media(min-width:731px) and (max-width:1030px){
+ section{grid-template-columns:repeat(2,minmax(0,1fr));max-width:800px;margin:auto}
+ section img{aspect-ratio:2.1;object-position:50% 65%}
+}
+@media(min-width:1031px){
+ .desc h2{font-size:clamp(18px,1.55vw,23px)}
+ .desc .open{width:clamp(30px,2.8vw,38px)}
+ section .desc{padding:16px 12px;gap:5px}
+}
 a:focus-visible,a.chosen{outline:5px solid #ffe05a;outline-offset:5px}
 a:hover{transform:translateY(-5px)}
 img{display:block;width:100%;aspect-ratio:1050/690;object-fit:cover;border-radius:22px 22px 0 0}
@@ -82,6 +92,11 @@ footer b{color:#8ef0ec}
 <img src="jump.jpg" alt="A ski jumper flying above the K120 landing hill and grandstands">
 <span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
 <div class="desc"><div><h2>Ski Jumping</h2><p>Take turns on the K120 hill.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+</a>
+<a href="sliding.html">
+<img src="slide.jpg" alt="A bobsled approaching the Wedge underpass at Whistler">
+<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
+<div class="desc"><div><h2>Sliding</h2><p>Race bobsled, luge or skeleton.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
 </a>
 </section>
 <footer><b>Keyboard or controller</b><span>← → Choose &nbsp; · &nbsp; Enter or A to play</span></footer>
