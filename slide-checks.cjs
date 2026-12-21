@@ -1,11 +1,12 @@
 'use strict';
 const S=require('./slide-physics.js'), assert=require('node:assert/strict');
-function heat({duo=true, mode='clean', weak=-1, late=false, brake=false}={}){
+function heat({duo=true, mode='clean', weak=-1, late=false, brake=false, lookahead=2}={}){
  let carouselSeconds=0,highSeconds=0,finalG=0,finalSpeed=0;
  let exitTime,turn14;
+ const openingBanks=[0,0];
  const r=S.create(duo),next=[0,0],feet=[1,-1];
  for(let tick=0;tick<24000&&r.phase!=='stopped';tick++){
-  const t=S.at(r.d+5);
+  const t=S.at(r.d+lookahead);
   const steps=feet.map((f,i)=>{
    if(tick<next[i]||(i===weak&&tick>0))return 0;
    next[i]=tick+Math.round((.335-.012*r.v)*120);
@@ -17,6 +18,10 @@ function heat({duo=true, mode='clean', weak=-1, late=false, brake=false}={}){
   for(const k of ['v','d','q','u','time'])assert.ok(Number.isFinite(r[k]));
   const here=S.at(r.d),edge=S.bank(here,r.q).edge;
   assert.ok(r.v<=r.cap&&Math.abs(r.q)<=edge-.55);
+  for(const [i,bank] of openingBanks.entries()){
+   const {a,b}=S.curves[i];
+   if(r.d>=a&&r.d<b)openingBanks[i]=Math.max(bank,Math.abs(S.surface(here,r.q).roll)*180/Math.PI);
+  }
   if(r.d>=S.curves[12].b&&exitTime===undefined)exitTime=r.time;
   if(r.d>=S.curves[13].a&&!turn14){
    turn14={duration:r.time-exitTime,angle:Math.abs(S.surface(here,r.q).roll)*180/Math.PI,kph:r.v*3.6};
@@ -32,7 +37,7 @@ function heat({duo=true, mode='clean', weak=-1, late=false, brake=false}={}){
  assert.equal(r.phase,'stopped');assert.ok(r.d>S.length&&r.d<S.end);
  assert.equal(r.splits.length,6);assert.equal(r.finish,r.splits[5]);
  assert.ok(r.splits.every((t,i)=>Number.isInteger(t)&&(!i||t>r.splits[i-1])));
- return {...r,turn14,carouselSeconds,highSeconds,finalG,finalSpeed};
+ return {...r,openingBanks,turn14,carouselSeconds,highSeconds,finalG,finalSpeed};
 }
 const clean=heat(),solo=heat({duo:false}),coast=heat({mode:'coast'}),rail=heat({mode:'rail'});
 assert.equal(S.curves.length,16);
@@ -93,7 +98,28 @@ const grades=Array.from({length:S.length},(_,i)=>Math.tan(S.at(i).pitch));
 assert.ok(Math.abs(Math.max(...grades)-.20)<1e-6&&grades[228]>.199);
 assert.deepEqual(S.curves.map(c=>c.dir),[1,-1,-1,1,-1,-1,1,1,-1,-1,1,-1,1,-1,1,1]);
 assert.equal(S.curves[7].a-S.curves[6].b,61);
-assert.ok(Math.abs(S.at(750).k-.001)<1e-9);
+// Technical Safety BC, Appendix 2, WSC Track Map (approximate centreline metres).
+const radii=[10,15,70,20,100,25,30,70,33,32,33,37,70,33,32,32];
+S.curves.forEach((curve,i)=>{
+ const {a,b,dir,from,yaw}=curve;
+ const mid=(a+b)/2;
+ assert.ok(!i||a>=S.curves[i-1].b);
+ assert.ok(Math.abs(S.at(mid).k-dir/radii[i])<1e-9);
+ assert.ok(Math.abs(S.at(a).k)+Math.abs(S.at(b).k)<1e-9);
+ assert.ok(Math.abs(S.at(a).yaw-from)+Math.abs(S.at(b).yaw-yaw)<1e-9);
+ for(let d=a;d<b;d++){
+  const k=dir*S.at(d).k;
+  assert.ok(k>=0&&k<=1/radii[i]+1e-9);
+ }
+});
+// A folded section of terrain or the uphill outrun must not cut through the chute.
+for(let d=0;d<=S.end;d+=4){
+ const p=S.at(d);
+ for(let e=0;e<d-60;e+=4){
+  const q=S.at(e);
+  assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>25);
+ }
+}
 const [gold,holky,left,right]=S.curves.slice(11,15);
 assert.equal(gold.b,holky.a);
 assert.equal(left.b,right.a);
@@ -105,14 +131,31 @@ for(let d=holky.b;d<=left.a;d+=.5){
 }
 assert.ok(Math.abs(S.curves[15].yaw-S.curves[15].from-Math.PI)<1e-9);
 assert.ok(new Set(S.bridges.filter(d=>d>0&&d<S.length)).size>=4);
+// A high-speed entry must use the original lateral force even at high G.
+const bankRun=S.create();
+Object.assign(bankRun,{phase:'run',v:42,d:1330,q:-6.95,steer:1,lean:1});
+const bankAngle=()=>Math.abs(S.surface(S.at(bankRun.d),bankRun.q).roll)*180/Math.PI;
+assert.ok(bankAngle()>89);
+while(bankAngle()>65&&bankRun.time<1)S.step(bankRun,{steer:1,lean:1});
+assert.ok(bankRun.time<.72&&bankRun.hits===0);
+const flatRun=S.create();
+Object.assign(flatRun,{phase:'run',v:40,d:1330});
+const k=S.at(flatRun.d).k;
+S.step(flatRun);
+assert.ok(Math.abs(flatRun.u+40*40*k*S.dt)<1e-9);
 const swift=heat(),free=heat({mode:'coast'});
+// Keep testing the earlier pilot's five-metre steering preview as well.
+const early=heat({lookahead:5});
+assert.ok(early.hits<=1&&early.turn14.angle<20);
 assert.equal(swift.hits,0);
+assert.ok(swift.openingBanks.every(angle=>angle>40&&angle<70));
 // At race speed a clean line should be down off the previous bank before the reversal.
 assert.ok(swift.turn14.kph>140&&swift.turn14.duration>.85&&swift.turn14.angle<20);
-assert.ok(swift.finalG>4.8&&swift.finalG<5.2&&swift.finalSpeed>150);
+// At 150 km/h a 32 m apex gives about 5.5 G including gravity.
+assert.ok(swift.finalG>5.4&&swift.finalG<5.9&&swift.finalSpeed>150);
 assert.ok(free.hits>0&&free.finish>swift.finish);
 assert.deepEqual(heat().splits,swift.splits);
-console.log('Whistler checks passed', {solo:heat({duo:false}).finish,team:swift.finish,turn14:swift.turn14,coast:free.finish,ThunderbirdKph:swift.finalSpeed,peakG:swift.finalG});
+console.log('Whistler checks passed', {openingBanks:swift.openingBanks,recovery:bankRun.time,solo:heat({duo:false}).finish,team:swift.finish,turn14:swift.turn14,coast:free.finish,ThunderbirdKph:swift.finalSpeed,peakG:swift.finalG});
 for(const [second,order] of [[8100,[0,1,1,0]],[7900,[0,1,0,1]],[8000,[0,1,0,1]]]){
  const match=S.contest();
  const submit=time=>match.submit({finish:time,splits:Array.from({length:6},(_,i)=>time-5000+i*1000)});

@@ -65,7 +65,7 @@ function chute(p,a,b){
  for(const side of [-1,1]){
   ribbon(p,a,b,10,(t,i,d)=>{
    const {l,h}=Slide.surface(t,Slide.bank(t,side).edge*side);
-   const bands=[[0,-.025,steel],[0,.10,navy],[0,.26,Math.floor(d/4)%2?(Slide.index&&d>=1064&&d<1269?yellow:red):white],
+   const bands=[[0,-.025,steel],[0,.10,navy],[0,.26,Math.floor(d/4)%2?(Slide.index&&d>=Slide.curves[11].a&&d<Slide.curves[14].b?yellow:red):white],
     [0,.31,white],[.055,.38,white],[.39,.38,white],[.46,.31,steel],[.46,-.11,navy],
     [.29,-h-.55,0x7c9aae],[-abs(l),-h-.55,0x9eb9cf]];
    const [w,v,c]=bands[i];return [point(t,l+side*w,h+v),c];
@@ -91,9 +91,12 @@ function offset(d,l){
 }
 function landscape(tile,a,b){
  const batcher=batch(tile);
- const widths=Slide.index?[-24,-22,-18,-12,-7,-4,0,4,7,12,18,22,24]:[-43,-40,-21,-12,-7,-4,0,4,7,12,21,40,43];
+ const widths=Slide.index?[-16,-15,-12,-9,-7,-4,0,4,7,9,12,15,16]:[-43,-40,-21,-12,-7,-4,0,4,7,12,21,40,43];
  function terrain(t,i,d){
-  const v=offset(d,widths[i]);
+  // Keep the inner hillside inside the bend radius on the two tight hairpins.
+  let l=widths[i];
+  if(Slide.index&&t.k*l>0)l*=min(1,.87/(abs(t.k)*16));
+  const v=offset(d,l);
   const cliff=i===0||i===widths.length-1;
   if(cliff)v.y-=100;
   return [v,cliff?0x8ba8c5:0xe7f5ff];
@@ -126,9 +129,11 @@ function landscape(tile,a,b){
   for(const side of [-1,1]){
    if(Slide.index&&Slide.bridges.some(x=>abs(d-x)<12))continue;
    for(let j=0;j<3;j++){
-    const l=side*(j*(Slide.index?5:9)+max(6,Slide.bank(t,side).radius+4.5)+random()*(Slide.index?4:8));
+    const l=side*(j*(Slide.index?3:9)+max(6,Slide.bank(t,side).radius+4.5)+random()*(Slide.index?3:8));
     if(d<38&&abs(l)<12||d>Slide.length-80&&d<Slide.length+75&&abs(l)<18)continue;
-    const v=offset(d+random()*4,l);
+    const station=d+random()*4;
+    if(Slide.index&&(abs(l)>15||l*Slide.at(station).k>.78))continue;
+    const v=offset(station,l);
     if((d%104===0||d%132===0)&&j===1)chalet(batcher,v.x,v.y,v.z);
     else if(random()>.16)pineTree(batcher,v.x,v.y-1.5,v.z,4+j*2+random()*5);
    }
@@ -325,7 +330,7 @@ function buildTrack(root){
   const l=(i-12)*24;
   // Run the valley under the lowest winding, even when track Z reverses.
   const c=Slide.carousel;
-  const below=c?clamp((d-c.a+252)/180,0,1)*clamp((c.b+176-d)/180,0,1):clamp((d-685)/220,0,1)*.7;
+  const below=c?clamp((d-c.a+252)/180,0,1)*clamp((c.b+176-d)/180,0,1):1;
   const y=t.y-26-62*below+abs(l-t.x)*.112+4*cos(l*.018+d*.04);
   return [new V(l,y,t.z),0xd2e9fc];
  },snowMat,12);

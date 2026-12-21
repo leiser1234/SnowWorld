@@ -21,19 +21,26 @@ const Slide = (() => {
     [650,.165],[790,.104],[965,.134],[1100,.08],[1250,.126],[1390,.084],
     [1520,.17],[1600,.107],[1750,.114],[1910,.081],[2170,.12],
     [2360,.08],[2460,.118],[2550,.082],[2645,.15],[2715,.101],[2790,.044],[2835,-.13]]},
-  {id:'whistler.2',name:'Whistler',dragScale:.44,bobCap:42.5,length:1450,gallery:695,
-   bridges:[110,267,451,825,989],turns:[
-    [63,133,58,'Slingshot',2.4],
-    [145,210,4,'Fallaway',3.1],[219,292,-65,'Wedge',3.5],
-    [308,410,68,'Turn 4',4.1],[424,487,2,'Turn 5',3.6],
-    [499,566,-60,'Turn 6',3.9],[566,661,48,'Lueders Loop',4],
-    [722,782,48,'Str8',1.35],
-    [797,855,12,'Lynx',3.4],[865,923,-41,'Lynx',3.8],
-    [938,1050,18,'Shiver',3.9],
-    // Let the sled descend the bank after Holky’s before reversing at 1,188 m.
-    [1064,1104,-10,'Gold Rush Trail',3.8],[1104,1150,25,'Holky’s 50/50',4.5],
-    [1188,1230,3,'Gold Rush Trail',3.9],[1230,1269,18,'Gold Rush Trail',3.9],
-    [1282,1420,198,'Thunderbird',5.2]
+  {id:'whistler.3',name:'Whistler',dragScale:.44,bobCap:42.5,length:1450,gallery:700,
+   // Appendix 2, Whistler Sliding Centre. The last column is the approximate
+   // centreline radius (m). Entry, exit and heading are fitted to the track map.
+   bridges:[118,267,432,813,989],turns:[
+    [78,98,82,'Slingshot',2.4,10],
+    [143,192,-64,'Fallaway',3.1,15],
+    [202,281,-116,'Wedge',3.5,70],
+    [308,391,76,'Turn 4',4.1,20],
+    [409,456,56,'Turn 5',3.6,100],
+    [466,559,-118,'Turn 6',3.9,25],
+    [559,671,55,'Lueders Loop',4,30],
+    [732,748,63,'Str8',2.6,70],
+    [784,840,-12,'Lynx',3.4,33],
+    [862,924,-98,'Lynx',3.8,32],
+    [938,1039,42,'Shiver',4.3,33],
+    [1062,1113,-17,'Gold Rush Trail',3.8,37],
+    [1113,1150,5,'Holky’s 50/50',4.5,70],
+    [1188,1248,-49,'Gold Rush Trail',3.9,33],
+    [1248,1285,-9,'Gold Rush Trail',3.9,32],
+    [1285,1420,171,'Thunderbird',5.2,32]
    ],grade:[[0,.042],[47,.065],[120,.108],[179,.102],[208,Math.atan(.20)],[253,Math.atan(.20)],
     [312,.102],[438,.118],[544,.084],[653,.113],[780,.076],[910,.095],
     [952,.162],[977,.055],[1006,.17],[1045,.047],[1082,.11],
@@ -42,14 +49,16 @@ const Slide = (() => {
  function build(spec,index){
   const {length,id,name,bridges,dragScale,bobCap}=spec,end=length+200;
   const gallery=spec.gallery;
-  const curves=spec.turns.map(([a,b,degrees,name,height],i)=>({a,b,yaw:degrees*PI/180,name,height,i}));
+  const curves=spec.turns.map(([a,b,degrees,name,height,radius],i)=>({a,b,yaw:degrees*PI/180,name,height,radius,i}));
   const carousel=index?null:curves[7];
   for(const c of curves){
    c.from=curves[c.i-1]?.yaw||0;
-   c.ramp=min(32,(c.b-c.a)*.23);
-   if(index&&c.i===7)c.yaw=c.from+(c.b-c.a-c.ramp)/1000;
-   if(index&&c.i===15)c.ramp=23;
-   c.dir=Math.sign(c.yaw-c.from);
+   const span=c.b-c.a,turn=c.yaw-c.from;
+   c.dir=Math.sign(turn);
+   // The two cosine transitions together contribute one ramp of full curvature.
+   // Solve for their length to preserve both the mapped exit and the apex radius.
+   c.ramp=c.radius ? span-abs(turn)*c.radius : min(32,span*.23);
+   if(c.ramp<=0||2*c.ramp>=span)throw Error('Invalid turn geometry: '+c.name);
   }
   const grade=[...spec.grade,[end,-.125]];
   const splits=Array.from({length:6},(_,i)=>length*(i+1)/6);
@@ -188,13 +197,12 @@ const Slide = (() => {
    const g=9.81*cos(t.pitch);
    const outward=-r.v*r.v*t.k;
    r.loadG=Math.hypot(g,outward)/9.81;
-   const lateral=outward*(1+.135*ease((r.v-21)/19))*cos(s.roll)-g*sin(s.roll);
+   // Outward acceleration already scales with speed squared. Keep the same damping on steep ice.
+   const lateral=outward*cos(s.roll)-g*sin(s.roll);
    const authority=clamp(.24+r.v/37,.3,1);
    // Steering has less leverage on steep ice. A runner can't push straight up a wall.
    const drive=authority*(r.steer*r.sport.steer+r.lean*5.4)*(.36+.64*cos(s.roll));
-   // Higher normal load on a near-vertical bank damps the fastest lateral slides.
-   const grip=1.23+ease((r.loadG-3.8)/.9)*ease((abs(s.roll)-.88)/.62);
-   r.u+=(lateral+drive-grip*r.u)*dt;
+   r.u+=(lateral+drive-1.23*r.u)*dt;
    r.q+=r.u*dt;
    r.cool=max(0,r.cool-dt);r.impact*=.96;
    const nextT=at(r.d+r.v*dt/max(.82,1-s.l*t.k));
