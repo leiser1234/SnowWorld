@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnowWorld • Biathlon</title>
+<link rel="stylesheet" href="biathlon.css">
+</head>
+<body>
+<canvas id="snow" aria-label="SnowWorld Biathlon ski trail and shooting range"></canvas>
+<main id="hud"><template id="screen"> <div data-ui="scope" hidden>
+  <svg class="sight" viewBox="0 0 200 200" aria-hidden="true">
+   <g fill="none" stroke="#042137" stroke-width="1.8"><circle cx="100" cy="100" r="71"/><path d="M0 100H87M113 100H200M100 0V87M100 113V200"/></g>
+   <g fill="none" stroke="white" stroke-width=".9"><circle cx="100" cy="100" r="69"/><path d="M0 99H87M113 99H200M99 0V87M99 113V200"/></g>
+   <circle cx="100" cy="100" r="7" stroke="#fff" stroke-width="2" fill="none"/>
+   <circle cx="100" cy="100" r="3.6" fill="#fe4a25"/>
+  </svg>
+  <div data-ui="impact" hidden></div>
+  <div data-ui="feedback"></div>
+ </div>
+ <header>
+  <div class="tile logo">
+   <svg viewBox="0 0 54 54" aria-hidden="true">
+    <circle cx="27" cy="27" r="26" fill="#117c93"/>
+    <path d="M4 37 18 13l6 10 8-14 18 28Z" fill="#f2faff"/><path d="M22 29 32 14l9 15-9-6-5 6Z" fill="#74d4e8"/>
+    <path d="m4 37 46-5-3 7H7Z" fill="#ff5737"/>
+   </svg>
+   <div><small>SNOWWORLD</small><strong>Biathlon</strong></div>
+  </div>
+  <div data-ui="racerName" class="tile"></div>
+  <div data-ui="lap" class="tile"></div>
+  <div class="tile clock"><small data-ui="clockLabel">RACE TIME</small><strong data-ui="time">0:00.00</strong></div>
+  <button data-ui="menuButton" title="Settings and controls (Esc)" aria-label="Pause and settings" class="tile">Ⅱ</button>
+ </header>
+ <div data-ui="progress" hidden><i></i></div>
+ <div data-ui="split" class="tile" hidden></div>
+ <div data-ui="stage" class="tile" hidden></div>
+ <div data-ui="restartHint" hidden></div>
+ <div data-ui="pulse" class="tile">
+  <div class="metric"><svg viewBox="0 0 29 26"><path fill="#ff614e" d="M14 25 3 14C-6 3 8-4 14 5 22-4 35 4 26 14Z"/><path stroke="white" stroke-width="2" fill="none" d="M3 12h6l2-4 4 9 3-6 2 1h6"/></svg><strong data-ui="heart">78</strong><small>BPM</small></div>
+  <div class="bar"><i data-ui="rate"></i></div>
+  <div data-ui="pace"></div><div class="tank"><i data-ui="fuel"></i></div><div data-ui="energy"></div>
+ </div>
+ <div data-ui="map" class="tile">
+  <svg viewBox="-8 -8 176 114" aria-label="Trail map"><path data-ui="loop"/><path data-ui="travel"/><circle data-ui="home" r="5"/><circle data-ui="rival" r="5" fill="#ffcf46" stroke="#072d46" stroke-width="2"/><circle data-ui="marker" r="5"/></svg>
+  <div data-ui="distance"></div>
+ </div>
+ <section data-ui="race" hidden>
+  <div class="tile" data-ui="technique"></div>
+  <button data-ui="cam" class="tile">Camera</button>
+ </section>
+ <div data-ui="ammo" class="tile" hidden>
+  <div data-ui="bolt"></div><small data-ui="round"></small>
+  <div data-ui="dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div data-ui="breath"><i></i></div><span data-ui="breathText">Steady aim</span>
+ </div>
+ <div data-ui="instructions"></div>
+ <div data-ui="iris"></div>
+</template></main>
+ <section id="pre">
+  <div class="tile choice">
+   <button id="mode"><small>RACE</small><strong id="modeName"></strong></button>
+   <button id="course"><small>COURSE</small><strong id="courseName"></strong> <span>›</span></button>
+   <div class="laps"><small>STOPS</small><div><button id="less" aria-label="Fewer laps">−</button><strong id="lapCount"></strong><button id="more" aria-label="More laps">+</button></div></div>
+   <button id="go" class="hot">Start race <kbd id="goKey">Space</kbd></button>
+  </div>
+  <div id="best"></div>
+  <div id="tips"></div>
+ </section>
+<dialog id="settings">
+ <button id="close" aria-label="Close">×</button>
+ <small>SNOWWORLD &nbsp; / &nbsp; BIATHLON</small>
+ <h2>Race settings</h2>
+ <div id="setup">
+  <label>Players<select id="players"><option value="1">Solo</option><option value="2">1 v 1 · Split screen</option></select></label>
+  <label>Course<select id="route"><option value="0">Pine Run · 260 m</option><option value="1">Summit Lake · 475 m</option><option value="2">Glacier Pass · 800 m</option></select></label>
+  <label>Range stops<select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>Each miss<select id="penalty"><option value="time">+4 seconds</option><option value="loop">52 m loop</option></select></label>
+ </div>
+ <div class="switches"><label><input type="checkbox" id="sound"> Sound</label><label><input type="checkbox" id="rumble"> Shot rumble</label></div>
+ <div id="padStatus"></div>
+ <div class="actions"><button id="test0">Test P1 rumble</button><button id="test1">Test P2 rumble</button><a href="remote.html" target="_blank" rel="noopener">Controller test</a></div>
+ <table>
+ <thead><tr><th>Action</th><th>Voyee</th><th>Solo / P1</th><th>P2</th></tr></thead>
+ <tbody>
+ <tr><td>Ready / push</td><td>A</td><td>Space</td><td>Enter</td></tr>
+ <tr><td>Steer / aim</td><td>Stick</td><td>WASD</td><td>Arrows</td></tr>
+ <tr><td>Recover / steady</td><td>ZL</td><td>L Shift</td><td>R Shift</td></tr>
+ <tr><td>Fire</td><td>ZR</td><td>Space</td><td>Enter</td></tr>
+ <tr><td>Reload</td><td>B</td><td>R</td><td>/ or 0</td></tr>
+ <tr><td>Camera</td><td>Y</td><td>V</td><td>M</td></tr>
+ <tr><td>Restart both</td><td>Hold +</td><td colspan="2">Hold T</td></tr>
+ <tr><td>Pause</td><td>−</td><td colspan="2">Esc</td></tr>
+ </tbody></table>
+ <p>At the start, X or 2 switches players. D-pad left / right or C changes course. Up / down changes stops. B or P changes penalties. Each racer presses ready. Two pads, a pad and keyboard, or a shared keyboard all work.</p>
+ <p>Release push to cruise. Save stamina for the last lap. Recover under the red arch to calm your pulse. Steer inside bends and avoid soft edges.</p>
+ <p>Five shots per stop. Hit each black plate once. Press reload between shots and briefly steady your aim. Mouse players can click to fire and right-click to reload. After the last stop, ski to the finish.</p>
+ <div class="actions"><button id="resume" class="hot">Resume</button><button id="reset">Back to start</button></div>
+</dialog>
+<dialog id="results">
+ <small id="finishLabel"></small><h2 id="final"></h2><p id="record"></p>
+ <div id="splits"></div>
+ <button id="again" class="hot">Back to start</button>
+</dialog>
+<script src="three.min.js"></script>
+<script src="snow-remote.js"></script>
+<script src="biathlon-core.js"></script>
+<script src="nordic-world.js"></script>
+<script src="nordic-skier.js"></script>
+<script src="biathlon.js"></script>
+</body></html>
