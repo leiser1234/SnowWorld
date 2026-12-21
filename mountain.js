@@ -35,7 +35,7 @@ function changeGear(){
  fitSkis();rememberMountain();tone(330,.14,580);toast(gear().tip);
 }
 function changeCourse(){
- if(skiState.courseLocked){toast('Course locked · '+(padUI?'X':'T')+' to restart');return}
+ if(skiState.courseLocked){toast('Course locked · '+(padUI?'hold #'+binding.Restart:'T')+' to restart');return}
  mountain.course=(mountain.course+1)%3;
  rememberMountain();summit();tone(392,.25,784);
 }

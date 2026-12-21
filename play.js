@@ -2,7 +2,7 @@
 const p=player.position;
 p.set(0,0,13);
 const defaults={swap:false,invert:false,fast:false,trees:false,sound:true,seconds:120,steer:48,look:100,dead:14};
-const baseline={'Left →':'a0+','Left ↓':'a1+','Right →':'a2+','Right ↓':'a3+',A:1,B:0,X:3,Y:2,L:4,R:5,Start:9,Previous:14,Next:15,LZ:6,RZ:7,R3:11,Up:12,Down:13};
+const baseline={'Left →':'a0+','Left ↓':'a1+','Right →':'a2+','Right ↓':'a3+',A:1,B:0,X:3,Y:2,L:4,R:5,Start:8,Restart:9,Previous:14,Next:15,LZ:6,RZ:7,R3:11,Up:12,Down:13};
 function saved(key,base){
  try{return {...base,...JSON.parse(localStorage.getItem(key))}}catch{return {...base}}
 }
@@ -14,6 +14,13 @@ try{
   Object.assign(binding,old,{A:old.B,B:old.A,X:old.Y,Y:old.X});
  }
 }catch{}
+// Older profiles used Start on #9 and had no separate ski restart binding.
+if(binding.Start===9&&binding.Restart===9){
+ const other=Object.keys(binding).find(k=>binding[k]===8);
+ if(other)binding[other]=3;
+ binding.Start=8;
+}
+const skiRestart=SnowRemote.reader(()=>binding.Restart);
 function save(){
  try{localStorage.setItem('pine.settings',JSON.stringify(cfg));localStorage.setItem('pine.voyee',JSON.stringify(binding))}catch{}
 }
@@ -67,6 +74,8 @@ panel.onclick=e=>{if(e.target===panel&&!e.target.matches(':hover'))menu()};
 function poll(){
  let all=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
  pad=all.find(g=>g.buttons.some(b=>b.pressed))||all.find(g=>g.id===lastDevice)||all[0];
+ const retry=skiRestart(pad||null,performance.now(),mode===4&&!panel.open);
+ if(retry.fire)summit();
  $('controller').classList.toggle('connected',!!pad);
  if(tab==='mapping'){
   $('padName').textContent=pad?pad.id+' · '+(pad.mapping||'raw'):'Press a button on the gamepad to connect.';
@@ -108,15 +117,18 @@ function poll(){
   if(pad.buttons[binding[k]]?.pressed){
    if(!padKeys.has(k)){
     padKeys.add(k);
-    if(k==='Start'&&tab!=='mapping')menu('options');
+    if((k==='Start'||mode===4&&!skiProfile.classic&&k==='X')&&tab!=='mapping')menu('options');
     else if(panel.open){if(tab!=='mapping'&&k==='B')menu()}
-    else action(k);
+    else if(k!=='Restart'&&(mode!==4||k!=='X')){
+     const legacy=mode===4&&!skiState.done&&skiProfile.classic;
+     action(legacy?({L:'B',Y:'L',B:'Y'}[k]||k):k);
+    }
    }
   }else padKeys.delete(k);
  }
 }
 const actions={Space:'A',KeyB:'B',KeyQ:'Previous',Tab:'Next'};
-const skiKeys={Space:'LZ',KeyZ:'LZ',KeyK:'A',KeyB:'A',KeyT:'X',KeyY:'Y',KeyC:'R3',KeyL:'L',KeyA:'left',KeyD:'right'};
+const skiKeys={Space:'LZ',KeyZ:'LZ',KeyK:'A',KeyB:'A',KeyT:'Restart',KeyY:'L',KeyC:'R3',KeyL:'B',KeyA:'left',KeyD:'right'};
 const down=(k,key)=>padKeys.has(k)||keys.has(key);
 window.addEventListener('keydown',e=>{
  if(panel.open||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -167,6 +179,7 @@ function look(dx,dy){
  yaw+=dx*cfg.look/100;
  pitch=clamp(pitch-dy*cfg.look/100*(cfg.invert?-1:1),-.96,.68);
 }
+$('torsten').addEventListener('change',hints);
 function hints(){
  let info=[
   [['A','Throw'],['B','Bigger'],['L','Trajectory'],['R','Power']],
@@ -174,12 +187,15 @@ function hints(){
   [[riding?'B':'A',riding?'Brake':'Push off'],['X','Back to top']],
   [['B','Hold mouth open']],skiHints()
  ][mode];
- const map=mode===4?{B:skiState.done?'Space':'Shift',X:'T',LZ:'Z',RZ:'X'}:{A:'Space',X:mode===2?'T':'E'};
+ const map=mode===4?{B:skiState.done?'Space':'L',Y:'Shift',L:'Y',Restart:'T',LZ:'Z',RZ:'X'}:{A:'Space',X:mode===2?'T':'E'};
  $('gearButton').textContent=padUI?'A':'K';
  $('courseButton').textContent=padUI?'R3':'C';
  if(mode!==4&&!(mode===1&&craft.decorating))info.push([padUI?'◀ ▶':'1–5','Switch']);
- if(mode===4&&padUI)info.push(['▲ ▼','Switch']);
- $('controls').innerHTML=info.map(([k,v])=>'<span><kbd>'+(padUI?k:map[k]||k)+'</kbd>'+v+'</span>').join('');
+ if(mode===4&&padUI){
+  if(skiProfile.classic&&!skiState.done)info=info.map(([k,v])=>[({B:'L',Y:'B',L:'Y'}[k]||k),v]);
+  info.push([skiProfile.classic?'−':'X','Pause'],['▲ ▼','Switch']);
+ }
+ $('controls').innerHTML=info.map(([k,v])=>'<span><kbd>'+(padUI?(k==='Restart'?'Hold #'+binding.Restart:k):map[k]||k)+'</kbd>'+v+'</span>').join('');
 }
 function topOfHill(){
  expiry=0;p.set(-16,0,-62);yaw=heading=PI;pitch=-.44;

@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SnowWorld • Ski Jumping</title>
 <link rel="stylesheet" href="jump.css">
-</head>
+<style>.sw-mini{position:fixed;z-index:5;top:14px;left:12px;width:38px;padding:7px 5px;background:#0a2d49e8;border-radius:12px;pointer-events:auto}.sw-mini svg{display:block;width:100%}
+body:has(#front:not([hidden])) .sw-mini{display:none}#info{left:59px}</style></head>
 <body>
 <canvas id="snow"></canvas>
-<div id="front" hidden>
- <div id="brand"><svg viewBox="0 0 70 42" width="48" fill="currentColor"><path d="M0 40 24 4l7 10-7 10-2-3-12 19zm17 0L44 0l26 40H57L44 19l-5 8 8 13z"/></svg>SnowWorld</div>
+<a href="index.html" title="All SnowWorld games" aria-label="All SnowWorld games" class="sw-mini"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg></a><div id="front" hidden>
+ <a id="brand" href="index.html" title="All SnowWorld games" aria-label="All SnowWorld games" style="color:inherit;text-decoration:none;pointer-events:auto"><svg viewBox="0 0 70 42" width="48" fill="currentColor"><path d="M0 40 24 4l7 10-7 10-2-3-12 19zm17 0L44 0l26 40H57L44 19l-5 8 8 13z"/></svg>SnowWorld</a>
  <div id="card">
  <div class="eyebrow"><i></i> LARGE HILL &nbsp; / &nbsp; K120</div>
  <h1>SKI JUMPING</h1>
@@ -42,27 +43,28 @@
 <button hidden id="exitReplay">End replay</button>
 <dialog id="options">
  <div class="row"><h2 id="optionTitle">Controls</h2><button id="resume">Close</button></div>
+ <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer">Torsten Button profile<input style="width:20px;height:20px;accent-color:#17b9a4" id="torsten" type="checkbox"></label>
  <div class="seg"><button id="guide">How to jump</button><button id="controller">Controller</button></div>
  <section id="instructions">
  <table>
  <tr><th>Action</th><th>Voyee</th><th>Keyboard</th></tr>
  <tr><td>Push off / back to beam</td><td>A</td><td>Enter</td></tr>
  <tr><td>Hold tuck &amp; flight</td><td>ZR</td><td>Shift</td></tr>
- <tr><td>Jump</td><td>ZL</td><td>Space</td></tr>
+ <tr><td>Jump</td><td data-torsten="ZL">B</td><td>Space</td></tr>
  <tr><td>Left / right arm</td><td>Sticks</td><td>WASD / arrows</td></tr>
- <tr><td>Land in flight</td><td>ZL again</td><td>Space again</td></tr>
+ <tr><td>Land in flight</td><td>ZL</td><td>Space again</td></tr>
  <tr><td>Hill menu / back to beam</td><td>B</td><td>B</td></tr>
- <tr><td>Restart in free play</td><td id="restartLabel">X</td><td>T</td></tr>
- <tr><td>Pause / resume</td><td>+ / Start</td><td>Esc</td></tr>
+ <tr><td>Restart in free play</td><td id="restartLabel">Hold #9 (0.6 s)</td><td>T</td></tr>
+ <tr><td>Pause / resume</td><td id="pauseLabel">X or −</td><td>Esc</td></tr>
  </table>
- <p><b>Start</b> · A pushes off from the beam. After scoring, A returns you to the beam and waits for another press. Use B to open or close the hill menu.</p>
+ <p><b>Start</b> · A pushes off from the beam. After scoring, A returns you to the beam and waits for another press. Use B to open or close the hill menu. In competition, the next player presses A to take the beam. With one controller, pass it between jumps.</p>
  <p><b>Takeoff</b> · Hold tuck from the beam. Jump as the marker reaches green. A full extension takes 0.18 s.</p>
  <p><b>Trim</b> · Move both sticks slightly inward for less drag. Extend one arm to steer that way. Press the low side down and out to lift it. Both hands down raise your nose. Up lowers it. Use brief corrections.</p>
- <p><b>Land</b> · Beginner lands automatically. On Intermediate and Expert, release ZL after takeoff and tap it again in flight to prepare a Telemark. On keyboard, press Space again. Holding the takeoff button does not count.</p>
+ <p><b>Land</b> · Beginner lands automatically. On Intermediate and Expert, tap ZL in flight to prepare a Telemark. On keyboard, press Space again. Holding the takeoff button does not count.</p>
  </section>
  <section id="device" hidden>
  <div id="deviceName"></div><div id="live"></div>
- <p id="hint">Select a control, then press its button. If T sends no signal, use X or another button.</p>
+ <p id="hint">Select a control, then press its button. Restart defaults to holding #9 for 0.6 seconds.</p>
  <div id="bindings"></div><button id="reset">Reset mapping</button>
  <p><label>Stick dead zone <input id="dead" type="range" min="0" max="35"></label> <span id="deadVal"></span></p>
  <p><label>Vibration <input id="strength" type="range" min="0" max="100"></label> <span id="strengthVal"></span></p>
@@ -74,5 +76,6 @@
 <script src="three.min.js"></script>
 <script src="jump-physics.js"></script>
 <script src="jump-arena.js"></script>
-<script src="jump.js"></script>
+<script src="ski-profile.js"></script><script src="snow-remote.js"></script>
+<script src="jump.js?v=4"></script>
 </body></html>

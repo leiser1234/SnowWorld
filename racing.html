@@ -4,7 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SnowWorld Racing</title>
 <link rel="stylesheet" href="racing.css">
-</head>
+<style>.sw-mini{position:fixed;z-index:5;top:14px;left:12px;width:38px;padding:7px 5px;background:#0a2d49e8;border-radius:12px;pointer-events:auto}.sw-mini svg{display:block;width:100%}
+.lane:first-child .top{left:58px}</style></head>
 <body>
 <canvas id="snow" aria-label="Ski course"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -15,7 +16,7 @@
 </defs></svg>
 <main id="lobby">
 <header>
-<div class="brand"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg><strong>SNOWWORLD <em>RACING</em></strong></div>
+<a class="brand" href="index.html" title="All SnowWorld games" aria-label="All SnowWorld games" style="color:inherit;text-decoration:none;pointer-events:auto"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg><strong>SNOWWORLD <em>RACING</em></strong></a>
 <nav><button id="night"><svg><use href="#moon"/></svg><span>Night skiing</span><i></i></button><button id="settings" title="Settings and controls" aria-label="Settings and controls"><svg><use href="#gear"/></svg></button></nav>
 </header>
 <section id="select">
@@ -35,12 +36,13 @@
 </section>
 <footer><span id="device"></span><span id="shortcut"></span></footer>
 </main>
-<div id="competition" hidden><div id="panes"></div><button id="pause" title="Pause (Esc)" aria-label="Pause">Ⅱ</button><div id="countdown"></div></div>
+<div id="competition" hidden><a href="index.html" title="All SnowWorld games" aria-label="All SnowWorld games" class="sw-mini"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg></a><div id="panes"></div><button id="pause" title="Pause (Esc)" aria-label="Pause">Ⅱ</button><div id="countdown"></div></div>
 <dialog id="options">
 <button id="close" aria-label="Close">×</button>
 <div class="heading">SnowWorld Racing</div><h2 id="dialogTitle">Settings</h2>
 <div id="results" hidden></div>
 <div id="config">
+ <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer">Torsten Button profile<input style="width:20px;height:20px;accent-color:#17b9a4" id="torsten" type="checkbox"></label>
 <label>Night skiing<input id="dark" type="checkbox"></label>
 <label id="rule">Missed gate<select id="penalty"><option value="time">+2 seconds</option><option value="out">Disqualification</option></select></label>
 <p id="ruleHelp"></p>
@@ -51,11 +53,11 @@
 <tr><td>Pole push</td><td>LZ</td><td>Z</td><td>↑</td></tr>
 <tr><td>Tuck</td><td>RZ</td><td>X</td><td>I</td></tr>
 <tr><td>Pizza brake</td><td>R</td><td>R</td><td>↓</td></tr>
-<tr><td>Sharp turn</td><td>B + steer</td><td>Left Shift</td><td>Right Shift</td></tr>
-<tr><td>Jump</td><td>L</td><td>L</td><td>O</td></tr>
-<tr><td>Hockey stop</td><td>Y</td><td>Y</td><td>P</td></tr>
-<tr><td>Restart both</td><td>X</td><td colspan="2">T</td></tr>
-<tr><td>Pause</td><td>Start</td><td colspan="2">Esc</td></tr>
+<tr><td>Sharp turn</td><td data-torsten="B + steer">Y + steer</td><td>Left Shift</td><td>Right Shift</td></tr>
+<tr><td>Jump</td><td data-torsten="L">B</td><td>L</td><td>O</td></tr>
+<tr><td>Hockey stop</td><td data-torsten="Y">L</td><td>Y</td><td>P</td></tr>
+<tr><td>Restart both</td><td>Hold + (#9) 0.6 s</td><td colspan="2">T</td></tr>
+<tr><td>Pause</td><td data-torsten="−">X or −</td><td colspan="2">Esc</td></tr>
 </tbody></table>
 <p>Use the right stick to look. Push to move after a stop. Skis match the discipline. Slalom uses one pole. Pass on the side shown by the arrow. Weave around each straight line of five gold poles, following the arrows. In other events, ski between both flags.</p>
 <p>Each player can use a keyboard or a separate controller. Press any button on each pad to connect.</p>
@@ -68,5 +70,6 @@
 <script src="race.js?v=3"></script>
 <script src="alpine.js?v=2"></script>
 <script src="skier.js"></script>
-<script src="game.js?v=3"></script>
+<script src="ski-profile.js"></script><script src="snow-remote.js"></script>
+<script src="game.js?v=4"></script>
 </body></html>

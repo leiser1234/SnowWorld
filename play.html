@@ -9,10 +9,10 @@
 <body>
 <canvas id="world" aria-label="SnowWorld winter playground"></canvas>
 <header>
-<div class="brand">
+<a class="brand" href="index.html" title="All SnowWorld games" aria-label="All SnowWorld games" style="color:inherit;text-decoration:none;pointer-events:auto">
 <svg viewBox="0 0 64 60" width="58" height="54"><circle cx="44" cy="17" r="12" fill="#ffb843"/><path d="M4 47 26 8l14 22 6-9 15 26Q32 58 4 47Z" fill="#145368" stroke="#145368" stroke-width="4" stroke-linejoin="round"/><path d="m14 36 12-22 10 17-9-4-4 6-3-2zm24 1 8-11 8 12-8-5zM4 46q14-9 34-1t24-1q-13 16-58 2" fill="white"/><path d="M2 49q15-3 29 2t27-2Q43 65 2 49" fill="#30a6b1"/></svg>
 <div><h1>SnowWorld</h1><small id="place">Pine Hollow</small></div>
-</div>
+</a>
 <nav>
 <button id="weather" title="Toggle 10× snowfall (F)" aria-label="Toggle fast snowfall"><svg viewBox="0 0 24 24"><path d="M12 1v22M3 6l18 12M3 18 21 6M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg><b>1×</b></button>
 <button id="controller" title="Gamepad test & mapping (G)" aria-label="Gamepad test and mapping"><svg viewBox="0 0 24 24"><path d="M8 6h8q4-2 6 10c.8 5-3 5-6 0H8c-3 5-6.8 5-6 0Q4 4 8 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3m2-2h.3"/></svg></button>
@@ -50,6 +50,7 @@
 <dialog id="panel">
 <div class="heading"><h2></h2><button id="close" aria-label="Close">×</button></div>
 <section id="options">
+ <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer">Torsten Button profile<input style="width:20px;height:20px;accent-color:#17b9a4" id="torsten" type="checkbox"></label>
 <label>Swap movement and camera sticks<input type="checkbox" id="swap"></label>
 <label>Invert camera Y<input type="checkbox" id="invert"></label>
 <div id="sliders"></div>
@@ -68,14 +69,14 @@
 <button id="standard">Restore VOYEE mapping</button>
 </section>
 <section id="guide">
-<p><strong>Explore Pine Hollow</strong> with WASD or the left stick. Drag the view or use arrow keys or the right stick to look and aim. Press 1–5, click an activity or use the D-pad to switch. Start opens settings.</p>
+<p><strong>Explore Pine Hollow</strong> with WASD or the left stick. Drag the view or use arrow keys or the right stick to look and aim. Press 1–5, click an activity or use the D-pad to switch. Minus (#8) opens settings.</p>
 <p><strong>Snowballs</strong> • Aim at the striped targets. Hold L for a preview and hold R to charge. Press A on the pad or Space to throw. B packs extra snow at your feet for a bigger, shorter throw. Snowballs stay where they land. Hits leave shallow dents in snowmen. Only a skier or sled can knock them apart.</p>
 <p><strong>Build</strong> • Press A or Space to start a ball. Walk through fresh snow until it’s ready, then press again to set the base. Roll the middle and head separately, lift each with A or Space, follow the arrow back, then press again to stack it. B releases a rolling ball. With empty hands, B scoops or drops snow.</p>
 <p><strong>Decorate</strong> • Use L and R to select an item, A or Space to attach it or cycle its style, and B to remove it. Fit all six and finish with X or E. You can also click the items.</p>
 <p><strong>Choose skis</strong> • Tap controller A, press K or click Skis. Slalom is the original pair. Downhill skis reach 130 km/h on the trail but turn slowly in powder. Off-trail skis turn faster, jump higher and trade some trail speed for better gliding in the woods.</p>
 <p><strong>Race</strong> • Click the right stick (R3), press C or click Course to choose Free ski, Downhill or Slalom. The course locks at the start banner until you restart. Pass between the flags. Yellow bands mark hairpin combinations. Each missed gate adds two seconds.</p>
-<p><strong>Ski Hacksaw Ridge</strong> • Tap LZ or Z to push. Steer with the move stick or A and D. Release to keep your heading. The skis slip a little downhill across a slope. Hold RZ or keyboard X to tuck, hold R to pizza brake and tap L to jump. More speed gives you a higher jump. Hold controller B or Shift while steering for sharp turns through hairpins.</p>
-<p><strong>Hockey stop</strong> • Tap Y to skid sideways and stop. Push off again with LZ or Z. Trees are passable by default. Turn on tree collisions in Settings for a challenge. After a direct tree hit, use D-pad left or right or A and D to step clear. Restart with controller X or keyboard T.</p>
+<p><strong>Ski Hacksaw Ridge</strong> • Tap LZ or Z to push. Steer with the move stick or A and D. Release to keep your heading. The skis slip a little downhill across a slope. Hold RZ or keyboard X to tuck, hold R to pizza brake and <span data-torsten="tap L to jump">tap B to jump</span>. More speed gives you a higher jump. Hold <span data-torsten="controller B or Shift">controller Y or Shift</span> while steering for sharp turns through hairpins.</p>
+<p><strong>Hockey stop</strong> • <span data-torsten="Tap Y to skid">Tap L to skid</span> sideways and stop. Push off again with LZ or Z. Trees are passable by default. Turn on tree collisions in Settings for a challenge. After a direct tree hit, use D-pad left or right or A and D to step clear. <span data-torsten="Press − to pause">Press X to pause</span>. Hold + (#9) for 0.6 seconds or press keyboard T to restart.</p>
 <p><strong>In the woods</strong> • Look for the yeti near the outer boundary. It races alongside you once per run and stays outside the trail. Hold a tuck for three seconds to leave it behind. Slow down or stop and it will run back into the forest.</p>
 <p>Ski past Pine Ridge and down the sled hill. The flags end the timed run. Glide across the meadow and, once stopped, press B or Space to return to the sled.</p>
 <p><strong>Sled</strong> • Select Sled to go to the summit. A or Space pushes off. Steer left and right, brake with B, and press controller X or keyboard T to return to the top. Packed tracks run faster. Try hitting the snowman just past the flags on skis, then on a sled after reloading. Faster impacts scatter the pieces farther.</p>
@@ -86,9 +87,10 @@
 <script src="three.min.js"></script>
 <script src="world.js"></script>
 <script src="build.js"></script>
-<script src="ski.js"></script>
+<script src="ski.js?v=4"></script>
 <script src="impacts.js"></script>
-<script src="mountain.js"></script>
+<script src="mountain.js?v=4"></script>
 <script src="yeti.js"></script>
-<script src="play.js"></script>
+<script src="ski-profile.js"></script><script src="snow-remote.js"></script>
+<script src="play.js?v=4"></script>
 </body></html>

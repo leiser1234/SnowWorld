@@ -170,7 +170,21 @@ function snowTexture(){
 }
 const trailMat=new T.MeshLambertMaterial({map:snowTexture(),side:T.DoubleSide,vertexColors:true});
 const landMat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
-function landscape(root,c,b){
+function frozenLake(){
+ const c=document.createElement('canvas');c.width=c.height=1024;
+ const g=c.getContext('2d'),wash=g.createLinearGradient(0,0,300,1024);
+ wash.addColorStop(0,'#9fcfdf');wash.addColorStop(.45,'#82bfd6');wash.addColorStop(1,'#a7d9eb');
+ g.fillStyle=wash;g.fillRect(0,0,1024,1024);
+ let n=878;const rnd=()=>((n=n*16807%2147483647)/2147483647);
+ for(let i=0;i<2100;i++){
+  const x=rnd()*1024,y=rnd()*1024,r=16+540*rnd(),a=rnd()*tau;
+  g.strokeStyle=i%3?'rgba(247,255,255,.14)':'rgba(34,105,143,.09)';
+  g.lineWidth=.25+rnd()*.75;g.beginPath();g.arc(x,y,r,a,a+.06+rnd()*.55);g.stroke();
+ }
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+ return new T.MeshPhongMaterial({map:t,specular:0x486677,shininess:32});
+}
+function landscape(root,c,b,skating=false){
  const W=c.id===2?333:c.id?270:214,X=-70,Z=-99;
  const near=new Float32Array(W*W).fill(1e8),base=new Float32Array(W*W);
  for(const s of c.samples){
@@ -189,18 +203,23 @@ function landscape(root,c,b){
   const pond=((x-lake[0])/lake[2])**2+((z-lake[1])/lake[3])**2;
   if(pond<2.25&&z>0&&x>lake[0])y+=(min(y,0)-y)*Nordic.ease((2.25-pond)/.96)*Nordic.ease((r-4)/9);
   y+=(min(y,-1.9)-y)*Nordic.ease((1.32-pond)/.52)*Nordic.ease((r-5)/5);
+  if(skating){
+   // A shallow near bank keeps the tracking camera clear of snow and branches.
+   const shore=max(0,sqrt(pond)-1);
+   const slope=z>12?3.3:6;
+   y=clamp(y,-.94+min(.5,shore*.46),-.88+shore*slope);
+  }
+  if(!c.id&&pond<1.13)y=-1.95+(y+1.95)*Nordic.ease((pond-.92)/.21);
   return [y,r,pond];
  }
  groundMesh(root,W-1,W-1,(i,j)=>{
   const x=j+X,z=i+Z,[h,r]=field(x,z);
   return [x,h,z,r<4?0xc4dfed:r<7?white:0xe5f2ff];
  },landMat);
- const water=at(new T.Mesh(new T.PlaneGeometry(lake[2]*2.4,lake[3]*2.4),mat(0x8ec8e1)),root,lake[0],-1.16,lake[1]);water.rotation.x=-PI/2;water.receiveShadow=true;
- for(let i=0;i<52;i++){
-  const a=random()*tau,u=random()*.85;
-  b.add('rock',i%3?0xadd9ef:white,lake[0]+lake[2]*u*sin(a),-1.14,lake[1]+lake[3]*u*cos(a),.5+random()*1.7,.054,.16+random()*.47);
- }
- groundMesh(root,c.length*2,10,(i,j)=>{
+ const water=at(new T.Mesh(new T.PlaneGeometry(lake[2]*2.4,lake[3]*2.4),frozenLake()),root,lake[0],-1.16,lake[1]);water.rotation.x=-PI/2;water.receiveShadow=true;
+ // Preserve the original random sequence for the trees and chalets.
+ for(let i=0;i<52*4;i++)random();
+ if(!skating)groundMesh(root,c.length*2,10,(i,j)=>{
   const l=(j-5)*.8,t=c.at(i/2,l);
   return [t.x,t.y-(abs(l)>3.4?.18:0),t.z,abs(l)>3.4?0xb4d4eb:0xffffff];
  },trailMat,c.length/7);
@@ -208,6 +227,11 @@ function landscape(root,c,b){
   const u=x+random()*3.6,v=z+random()*3.6,[y,r,pond]=field(u,v);
   if(u< -27&&abs(v)<17||r<7||pond<1.36||pond<2.25&&v>0&&u>lake[0]||u<18&&u>-26&&abs(v)<23||random()<.23)continue;
   const h=(4+random()*8)*min(1,r/13);
+  if(skating&&v>18&&u>11&&u<61){
+   // Consume the same random values as the full course.
+   if(!(r>12&&r<22&&random()<.035)&&random()>=.1)random();
+   continue;
+  }
   if(r>12&&r<22&&random()<.035){chalet(b,u,y,v);continue}
   if(random()<.1){b.add('rock',0x8199af,u,y-.2,v,2.5,1.85,1.9);b.add('rock',white,u,y+.65,v,2.4,1.4,1.82);continue}
   b.add('box',0x674036,u,y+h*.12,v,h*.045,h*.55,h*.045);
@@ -357,11 +381,13 @@ function venue(root,b){
  }
 }
 const worlds=new Map();
-function showRoute(c){
+function showRoute(c,skating=false){
  if(!worlds.has(c)){
   seed=882+c.id;const root=group(scene),b=batch(root);
-  root.targets=[];landscape(root,c,b);treeside(root,c,b);venue(root,b);b.finish();
-  root.annex=group(root);
+  root.targets=[];landscape(root,c,b,skating);
+  if(!skating){treeside(root,c,b);venue(root,b)}
+  b.finish();
+  root.annex=group(root);root.annex.visible=false;
   const loopBatch=batch(root.annex);penaltyArena(root.annex,loopBatch);loopBatch.finish();
   worlds.set(c,root);
  }

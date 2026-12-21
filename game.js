@@ -77,7 +77,7 @@ function refresh(){
  $('launch').querySelector('kbd').textContent=padMode?'A':'Enter';
  const count=pads.filter(Boolean).length;
  $('device').textContent=count?count+' controller'+(count>1?'s':'')+' connected'+(pair&&count===1?' · P2 keyboard':''):pair?'Two keyboard layouts':'Keyboard ready';
- $('shortcut').textContent=padMode?'D-pad  Change course     •     B  Players     •     Y  Mode     •     Start  Settings':'←  →   Course     ·     P   Players     ·     F   Mode     ·     Esc   Controls';
+ $('shortcut').textContent=padMode?'D-pad  Change course     •     B  Players     •     Y  Mode     •     −  Settings':'←  →   Course     ·     P   Players     ·     F   Mode     ·     Esc   Controls';
  $('devices').textContent=pads.map((pad,i)=>'P'+(i+1)+'   '+(pad?'Pad '+(pad.index+1)+' · '+pad.id:'Keyboard')).join('  /  ');
 }
 function night(on){
@@ -209,9 +209,10 @@ function controller(i){
  const [left,right,push,tuck,brake,sharp,jump,stop]=layouts[i];
  return {steer:keys.has(left)-keys.has(right)-axis(p,0),look:-axis(p,2),tilt:-axis(p,3),
   push:pressed.has(push)||tap(6),tuck:keys.has(tuck)||held(7),brake:keys.has(brake)||held(5),
-  sharp:keys.has(sharp)||held(0),jump:pressed.has(jump)||tap(4),stop:pressed.has(stop)||tap(2)};
+  sharp:keys.has(sharp)||held(skiProfile.sharp),jump:pressed.has(jump)||tap(skiProfile.jump),stop:pressed.has(stop)||tap(skiProfile.stop)};
 }
-function poll(){
+const restartHolds=[0,1].map(()=>SnowRemote.reader(()=>9));
+function poll(ms=performance.now()){
  const current=Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected!==false&&p);
  let changed=false;
  for(let i=0;i<2;i++){
@@ -228,7 +229,10 @@ function poll(){
   padSlots[i]=p.index;pads[i]=p;changed=true;
  }
  for(let i=0;i<2;i++){
-  const p=pads[i];if(!p)continue;
+  const p=pads[i];
+  const canRestart=i<racers.length&&['run','countdown','results'].includes(state);
+  const retry=restartHolds[i](p,ms,canRestart);
+  if(!p)continue;
   const now=p.buttons.map(b=>b.pressed||b.value>.42);
   now[17]=axis(p,0)<-.62;now[18]=axis(p,0)>.62;
   const tap=k=>now[k]&&!padLast[i][k];
@@ -240,20 +244,20 @@ function poll(){
    else if(tap(0)||tap(12))setPair(!pair);
    else if(tap(2)||tap(13))setFree(!free);
    else if(tap(4))night(!prefs.night);
-   else if(tap(9))pause();
+   else if(tap(8)||(!skiProfile.classic&&tap(3)))pause();
    else if(tap(1))start();
   }else if(dialog.open){
    const controls=[...dialog.querySelectorAll('select,input,.actions button')].filter(b=>b.offsetWidth&&!b.disabled);
    const active=document.activeElement,at=controls.indexOf(active);
-   if(tap(3)&&state==='results')start();
-   else if(tap(0)||tap(9))$('close').click();
+   if(retry.fire)start();
+   else if(tap(0)||tap(8)||(!skiProfile.classic&&tap(3)))$('close').click();
    else if(tap(12)||tap(13)||tap(14)||tap(15))controls[(at+(tap(12)||tap(14)?-1:1)+controls.length)%controls.length].focus();
    else if(tap(1)){
     if(active===$('penalty')){active.selectedIndex=1-active.selectedIndex;active.onchange()}
     else active?.click();
    }
   }else if(i<racers.length&&(state==='run'||state==='countdown')){
-   if(tap(9))pause();else if(tap(3))start();
+   if(tap(8)||(!skiProfile.classic&&tap(3)))pause();else if(retry.fire)start();
   }
   padLast[i]=now;
  }
@@ -367,7 +371,7 @@ function paint(){
 }
 let last=performance.now(),debt=0;
 function frame(now){
- const dt=clamp((now-last)/1000,0,.2);last=now;poll();
+ const dt=clamp((now-last)/1000,0,.2);last=now;poll(now);
  if(['run','countdown','finish'].includes(state)){
   debt+=dt;
   while(debt>=1/120){tick(1/120);debt-=1/120}

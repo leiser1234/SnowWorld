@@ -224,3 +224,10 @@ main{display:flex}
  .dual [data-ui=round]{display:none}
  .ready .pane [data-ui=pulse],.ready .pane [data-ui=map]{display:none}
 }
+
+.duoHome{display:none}
+.dual .pane:first-of-type .duoHome{display:flex;pointer-events:auto;background:var(--glass);padding:8px;flex:none}
+.duoHome svg{width:27px}
+.ready.dual .pane:first-of-type [data-ui=map]{display:block;left:var(--pad);right:auto;bottom:var(--pad)}
+@media(max-width:960px){.ready.dual .pane:first-of-type [data-ui=map]{bottom:155px}.dual .pane header{gap:4px}.dual .pane [data-ui=lap]{font-size:10px}}
+@media(max-width:780px){.dual .pane [data-ui=racerName]{display:none}.dual .pane .clock{margin-left:auto}}

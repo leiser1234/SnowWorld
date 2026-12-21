@@ -1,13 +1,22 @@
 # SnowWorld
 
-[Choose a game](https://leiser1234.github.io/SnowWorld/)
+[Choose a game](https://leiser1234.github.io/SnowWorld/) or [test a controller](https://leiser1234.github.io/SnowWorld/remote.html).
 
-* [SnowWorld](https://leiser1234.github.io/SnowWorld/play.html) is a single-player playground with snowballs, snowmen, sledding, snowflake catching and skiing.
-* [SnowWorld Racing](https://leiser1234.github.io/SnowWorld/racing.html) offers seven courses, free skiing, night skiing, solo time trials and local two-player split screen.
-* [Ski Jumping](https://leiser1234.github.io/SnowWorld/jumping.html) offers solo K120 practice and a three-round competition for two players sharing a controller.
+| Game | Players | What to try |
+| --- | --- | --- |
+| [SnowWorld](https://leiser1234.github.io/SnowWorld/play.html) | 1 | Build a snowman, catch snowflakes, throw snowballs, sled or ski at Pine Hollow. |
+| [Ski Racing](https://leiser1234.github.io/SnowWorld/racing.html) | 1–2 | Race seven courses in daylight or at night, solo or split screen. |
+| [Ski Jumping](https://leiser1234.github.io/SnowWorld/jumping.html) | 1–2 | Practice on the K120 hill or take turns across three rounds. |
+| [Free Ski](https://leiser1234.github.io/SnowWorld/free-ski/index.html) | 1 | Explore Falcon Ridge and Skyfall Glacier, practice jumps and combine tricks. |
+| [Sliding](https://leiser1234.github.io/SnowWorld/sliding.html) | 1–2 | Race bobsled, luge or skeleton. |
+| [Biathlon](https://leiser1234.github.io/SnowWorld/biathlon.html) | 1–2 | Ski and shoot on three courses, solo or head to head. |
+| [Free Skating](https://leiser1234.github.io/SnowWorld/skating.html) | 1–2 | Practice figure skating or play hockey on Pine Run lake. |
+| [Speed Skating](https://leiser1234.github.io/SnowWorld/speed-skating/index.html) | 1–2 | Race on the indoor short track or outdoor long track. |
 
-Use a desktop browser with WebGL and a keyboard or gamepad. Connect two controllers to race together, or share one keyboard. Records stay in your browser. Open Settings in any game to choose another game. In Ski Jumping, use B for the hill menu or A to push off. On Intermediate and Expert, release ZL after takeoff and press it again in flight to land.
+Use a desktop WebGL browser with a keyboard or gamepad. Choose a game with the arrow keys, D-pad or left stick and press Enter or A to play. Click the SnowWorld logo to return to the launcher. Press a button on each controller before competing. Records stay in your browser.
 
 ## Development
 
-The launcher, all three games and shared assets live together at the repository root. No build step is needed. Run `node checks.cjs` to check all seven racing courses and `node jump-checks.cjs` for Ski Jumping. Three.js and Nunito licenses are included.
+Open the root `index.html` directly or serve the repository root as a static site. No build step is required. Keep both subfolders with the shared Three.js, Nunito and snow-remote.js files in the root. Three.js and Nunito licenses are included.
+
+The [project and physics guide](SNOWWORLD.md) covers Pine Hollow, Ski Racing and Ski Jumping. See also [Biathlon](BIATHLON.md), [Free Skating](LAKE-SKATING.md), [Free Ski](free-ski/README.md) and [Speed Skating](speed-skating/README.md). Run the individual `*checks.cjs` files with Node from their respective directories.

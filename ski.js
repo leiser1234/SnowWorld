@@ -189,11 +189,11 @@ function summit(){
  expiry=0;resetMountain();hints();
 }
 function skiHints(){
- const restart=['X','Restart'];
+ const restart=['Restart','Restart'];
  if(skiState.done)return [['B','Sled from ridge'],restart];
  if(skiState.stuck)return [[padUI?'◀ / ▶':'A / D','Step around tree'],restart];
- if(skiState.stopping)return speed>0?[['Y','Hockey stop'],restart]:[['LZ','Push to resume'],restart];
- return [['LZ','Push'],['RZ','Tuck'],['R','Pizza'],['L','Jump'],['B','Sharp turn'],['Y','Hockey stop'],restart];
+ if(skiState.stopping)return speed>0?[['L','Hockey stop'],restart]:[['LZ','Push to resume'],restart];
+ return [['LZ','Push'],['RZ','Tuck'],['R','Pizza'],['B','Jump'],['Y','Sharp turn'],['L','Hockey stop'],restart];
 }
 function skiInfo(){
  const s=skiState,t=clamp(p.z-runStart,0,runSpan),remaining=route[runSpan]-route[Math.floor(t)];
@@ -204,7 +204,7 @@ function skiAction(k){
  let s=skiState;
  if(k==='A'){changeGear();return}
  if(k==='R3'){changeCourse();return}
- if(k==='X'){summit();return}
+ if(k==='Restart'){summit();return}
  if(s.done){if(k==='B')select(2);return}
  if(s.stuck){
   if(k==='Previous'||k==='Next'||k==='left'||k==='right'){
@@ -217,7 +217,7 @@ function skiAction(k){
   }
   return;
  }
- if(k==='Y'&&s.running&&!s.stopping){
+ if(k==='L'&&s.running&&!s.stopping){
   s.stopSide=s.turn<0?-1:1;
   s.stopping=true;s.stroke=s.turn=s.carve=0;
   if(!s.air)burst(p.x,p.y+.08,p.z,12);
@@ -229,7 +229,7 @@ function skiAction(k){
   s.running=true;s.stroke=.69;speed=Math.max(speed,Math.min(skiLimit(),speed+3.4));
   tone(185,.14,80);burst(p.x,p.y,p.z,7);
  }
- if(k==='L'&&s.running&&!s.stopping&&s.air===0&&speed>0){
+ if(k==='B'&&s.running&&!s.stopping&&s.air===0&&speed>0){
   // Height = v² / (2g). Each model's rated launch velocity is at 20 m/s.
   s.vertical=gear().jump*Math.sqrt(speed/20);s.air=.0001;tone(230,.18,395);
  }
@@ -291,7 +291,7 @@ function skiStep(dt,input){
  const edging=s.stopping&&s.air===0;
  const braking=!s.stopping&&down('R','KeyR'),tucking=!s.stopping&&!braking&&down('RZ','KeyX');
  s.tuckTime=tucking&&s.running&&!s.stuck&&!s.done?s.tuckTime+dt:0;
- const sharp=down('B','ShiftLeft')||keys.has('ShiftRight');
+ const sharp=down(skiProfile.classic?'B':'Y','ShiftLeft')||keys.has('ShiftRight');
  const bite=sharp&&!s.stopping&&!s.air&&!s.stuck&&speed>.1?Math.min(1,Math.abs(input)*2):0;
  s.carve=mix(s.carve,bite,1-Math.exp(-dt*17));
  s.wedge=mix(s.wedge,braking?1:0,dt*(edging?24:11));

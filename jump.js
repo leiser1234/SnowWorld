@@ -1,19 +1,30 @@
 'use strict';
-const defaults={push:1,menu:0,restart:3,pause:9,jump:6,tuck:7,replay:4};
-const labels={push:'A · Push',menu:'B · Menu',restart:'Restart',pause:'Pause',jump:'ZL · Jump',tuck:'ZR · Tuck',replay:'L · Replay'};
+const defaults={push:1,menu:0,restart:9,pause:8,jump:6,tuck:7,replay:4};
+const labels={push:'A · Push',menu:'B · Menu / jump',restart:'Restart',pause:'Pause',jump:'ZL · Land',tuck:'ZR · Tuck',replay:'L · Replay'};
 function read(key){try{return JSON.parse(localStorage.getItem('sj1.'+key))||{}}catch{return {}}}
 function save(key,obj){try{localStorage.setItem('sj1.'+key,JSON.stringify(obj))}catch{}}
 const prefs={level:0,wind:1,profile:0,dead:12,strength:55,...read('prefs')};
 const saved=read('pad'),map={...defaults},records=read('telemarkRecords');
 for(const k in map)map[k]=saved[k]??saved[{menu:'land',replay:'left'}[k]]??defaults[k];
+// Upgrade old defaults while keeping deliberate remaps and unrelated assignments.
+if(map.pause===9){
+ const occupied=Object.keys(map).find(k=>map[k]===8);
+ if(occupied)map[occupied]=map.restart===3?3:9;
+ map.pause=8;
+ if(map.restart===3||occupied==='restart')map.restart=9;
+}
+if(map.restart===3&&!Object.values(map).includes(9))map.restart=9;
+const retryHold=SnowRemote.reader(()=>map.restart);
 const keys=new Set(),actions=new Set();
 let state='menu',match=false,turn=0,rounds=[],scores=[],r=jumper(0,0,0),frames=[],replayT=0;
 let heard=-1,listenAt=0;
 let pad=null,last=[],capture=null,cursor=-1,dirty=true,rumble=0,prev=null,lag=0;
-const gamepad=()=>navigator.getGamepads&&Array.from(navigator.getGamepads()).find(p=>p?.connected);
-// An A press on the launcher must be released before pushing off.
-const openingPad=gamepad();
-if(openingPad)last=openingPad.buttons.map(b=>b.pressed||b.value>.45);
+// Track both pads every frame so a held A never starts the next player's jump.
+let histories=new Map();
+function playerIndex(){
+ if(!match||state==='menu')return 0;
+ return (state==='end'?scores.length:turn)%2;
+}
 const writeText=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 const profileName=n=>'P'+String(n).padStart(2,'0'),randomProfile=()=>1+Math.floor(Math.random()*6);
 const settings=()=>[['level','Difficulty',levels],['wind','Conditions',winds],...(!match&&prefs.wind?[['profile','Wind profile',['Random',...Array.from({length:6},(_,i)=>profileName(i+1))]]]:[])];
@@ -23,8 +34,8 @@ function front(){
  cursor=Math.min(cursor,choices.length);
  $('choices').innerHTML=choices.map(([k,label,values],j)=>'<div class="opt '+(cursor===j+1?'focus':'')+'"><span>'+label+'</span><button aria-label="Previous '+label+'">‹</button><b>'+values[prefs[k]]+'</b><button aria-label="Next '+label+'">›</button></div>').join('');
  Array.from($('choices').children).forEach((node,j)=>{node.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>adjust(j+1,i*2-1))});
- $('desc').textContent=(match?'Three jumps each, matched wind. ':'Hold ZR to tuck. Jump with ZL in green. ')+
-  (prefs.level?'Release ZL and tap again in flight to land.':'Beginner lands automatically.');
+ $('desc').textContent=(match?'Three jumps each, matched wind. ':'Hold ZR to tuck. Jump with '+(skiProfile.classic?'ZL':'B')+' in green. ')+
+  (prefs.level?'Tap ZL in flight to land.':'Beginner lands automatically.');
  $('go').innerHTML='<kbd>B</kbd> Back to the beam';
  const best=records[prefs.level];
  $('personal').textContent=match?'Three rounds   ·   Highest total wins':best?'Personal best   ·   '+best.dist+' m   /   '+best.pts+' pts':'B to return   ·   Esc for controls';
@@ -75,7 +86,6 @@ function push(){
  if(state==='beam'){
   screen('play');r.phase='inrun';r.v=2.1;
  }else if(state==='end')toBeam();
- else if(state==='play'&&!match&&r.time>.35)restart();
  else if(state==='replay')screen('end');
 }
 function eventMenu(){
@@ -142,13 +152,17 @@ $('options').onclose=()=>{capture=null;keys.clear();actions.clear();prev=null;la
 $('setup').onclick=$('resume').onclick=pause;
 $('guide').onclick=()=>tab(false);$('controller').onclick=()=>tab(true);
 $('retry').onclick=()=>{pause();restart()};$('quit').onclick=()=>{pause();home()};
+$('torsten').addEventListener('change',()=>{bindings();if(state==='menu')front()});
 function bindings(){
+ labels.menu=skiProfile.classic?'B · Menu':'B · Menu / jump';
+ labels.jump=skiProfile.classic?'ZL · Jump / land':'ZL · Land';
  $('bindings').replaceChildren();
  for(const [id,name] of Object.entries(labels)){
   const b=document.createElement('button');b.textContent=name+' · '+(id===capture?'Press now':'#'+map[id]);
   b.onclick=()=>{capture=capture===id?null:id;listenAt=performance.now();bindings()};$('bindings').append(b);
  }
- $('restartLabel').textContent=map.restart===3?'X':'#'+map.restart;
+ $('restartLabel').textContent='Hold #'+map.restart+' (0.6 s)';
+ $('pauseLabel').textContent=map.pause===8&&!skiProfile.classic&&!Object.values(map).includes(3)?'X or −':'#'+map.pause;
 }
 $('reset').onclick=()=>{capture=null;Object.assign(map,defaults);save('pad',map);bindings()};
 for(const id of ['dead','strength']){
@@ -188,31 +202,43 @@ function navigate(code){
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{keys.clear();if(state==='play'&&!$('options').open)pause()});
 addEventListener('resize',()=>dirty=true);
-function controller(){
- const p=gamepad();
- if(pad&&!p&&state==='play'&&!$('options').open)pause();
- pad=p;
- const now=pad?pad.buttons.map(b=>b.pressed||b.value>.45):[];
- const taps=now.map((v,i)=>v&&!last[i]);last=now;
- writeText('pad',p?'●  Controller ready':'');
+function controller(ms=performance.now()){
+ const pads=SnowRemote.connected(),player=playerIndex(),p=SnowRemote.forTurn(pads,player);
+ const next=new Map(pads.map(device=>[device.index,device.buttons.map(b=>b.pressed||b.value>.45)]));
+ const now=next.get(p?.index)||[],before=histories.get(p?.index)||now;
+ const taps=now.map((v,i)=>v&&!before[i]);
+ histories=next;
+ if(pad&&pad.index!==p?.index){
+  stopBuzz();
+  if(state==='play'&&!$('options').open)pause();
+ }
+ pad=p;last=now;
+ const pauseTap=taps[map.pause]||(!skiProfile.classic&&map.pause===8&&!Object.values(map).includes(3)&&taps[3]);
+ const retry=retryHold(p,ms,!match&&!$('options').open&&(state==='play'||state==='end'));
+ const status=match?(pads.length>1?'P'+(player+1)+' · Controller '+(player+1):'Shared controller'):'Controller ready';
+ writeText('pad',p?'●  '+status:'');
+ if(retry.fire){restart();return}
  if($('options').open){
   const which=taps.indexOf(true);
   if(which>=0)heard=which;
-  writeText('hint',capture?(performance.now()-listenAt<4000?'Press the button for '+labels[capture]+'.':'No new button detected. If T is Turbo, press X instead or click again to cancel.'):'Select a control to remap it. Try T for restart. Duplicates swap places.');
+  writeText('hint',capture?(performance.now()-listenAt<4000?'Press the button for '+labels[capture]+'.':'No new input. Try another button or click again to cancel.'):'Select a control to remap it. Hold the restart button for 0.6 s. Duplicates swap places.');
   writeText('deviceName',p?p.id:'Connect your pad and press A');
   writeText('live','Last   '+(heard<0?'—':'#'+heard)+'  /  Held   '+(now.flatMap((v,i)=>v?['#'+i]:[]).join(' ')||'—')+'   /   Axes   '+(p?Array.from(p.axes).map(n=>n.toFixed(2)).join('   '):'—'));
   if(capture&&which>=0){
    const other=Object.keys(map).find(k=>map[k]===which);
    if(other)map[other]=map[capture];
    map[capture]=which;capture=null;save('pad',map);bindings();
-  }else if(taps[map.pause])pause();
+  }else if(pauseTap)pause();
   return;
  }
- if(taps[map.pause]){pause();return}
- if(taps[map.menu]){eventMenu();return}
+ if(pauseTap){pause();return}
+ if(taps[map.menu]){
+  if(state==='play'){if(!skiProfile.classic&&r.phase==='inrun')actions.add('jump')}
+  else eventMenu();
+  return;
+ }
  if(state==='end'&&taps[map.replay]){$('watch').click();return}
  if(taps[map.push]){push();return}
- if(taps[map.restart]){restart();return}
  if(state==='menu'){
   ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach((dir,i)=>{if(taps[12+i])navigate(dir)});
  }else if(state==='play'){
@@ -237,7 +263,7 @@ function hud(){
  if(!air&&!run){
   const t=lipTime(r);
   main=r.jumpAge!==null?'Extending':t<.28?'JUMP':t>jumpWindow&&r.tooSoon>r.time?'Too early · Try again':r.tuck>.5?'Tucked':'Hold tuck';
-  sub=pad?'ZR tuck   ·   ZL jump':'Shift tuck   ·   Space jump';
+  sub=pad?'ZR tuck   ·   '+(skiProfile.classic?'ZL':'B')+' jump':'Shift tuck   ·   Space jump';
   if(t<2.5){
    const u=clamp(1-t/.66);
    extra='<div class="track"><span style="left:'+u*100+'%"></span></div>';hot=u>=.65&&u<=.82;
@@ -276,7 +302,7 @@ function tick(){
 }
 function loop(ms){
  const elapsed=prev===null?0:clamp((ms-prev)/1000,0,.14);prev=ms;
- controller();
+ controller(ms);
  if(!$('options').open){
   if(state==='play'||state==='end'&&r.phase==='run'){
    lag+=elapsed;
