@@ -1,112 +1,92 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SnowWorld Speed Skating</title>
-<link rel="stylesheet" href="skate.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnowWorld • Speed Skating</title>
+<link rel="stylesheet" href="speed.css">
 </head>
 <body>
-<canvas id="ice" aria-label="Speed skating rink"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3h16v12H4M4 9h16M12 3v12"/><path fill="currentColor" d="M4 3h8v6H4zm8 6h8v6h-8z"/></symbol>
-<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l1 3 2 1 3-.5 2 3-2 2.5v2l2 2.5-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3L4 13v-2L2 8.5l2-3L7 6l2-1z"/><circle cx="12" cy="12" r="3.4"/></symbol>
-<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 1 1 10 3a7.9 7.9 0 0 0 11 11Z"/></symbol>
-</defs></svg>
-
-<main id="lobby">
-<header>
-<a class="brand" href="../index.html" title="All SnowWorld games" aria-label="All SnowWorld games">
- <svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg>
- <strong>SNOWWORLD <em>SPEED SKATING</em></strong>
-</a>
-<nav>
- <button id="night"><svg><use href="#moon"/></svg><span>Night ice</span><i></i></button>
- <button id="settings" title="Settings and controls" aria-label="Settings and controls"><svg><use href="#gear"/></svg></button>
-</nav>
-</header>
-
-<section id="select">
-<div class="heading"><b id="eventType"></b><span id="number"></span></div>
-<h1 id="name">Short Track 333</h1>
-<p id="desc"></p>
-<div class="arrows"><button id="prev" aria-label="Previous event">‹</button><div id="dots"></div><button id="next" aria-label="Next event">›</button></div>
-
-<div class="metrics">
- <div><small>Distance</small><strong id="dist"></strong></div>
- <div><small>Laps</small><strong id="laps"></strong></div>
- <div><small>Skates</small><strong id="skateKind"></strong></div>
- <svg id="ovalMap" viewBox="0 0 96 48" preserveAspectRatio="xMidYMid meet"></svg>
-</div>
-
-<div class="choice" id="modeSelect">
- <button>1P Practice</button>
- <button>1P vs Robots</button>
- <button>2P 1v1 Split</button>
-</div>
-
-<div id="record"></div>
-<button id="launch"><svg><use href="#flag"/></svg><span>Start heat</span><kbd>Enter</kbd></button>
-</section>
-
-<footer><span id="device"></span><span id="shortcut"></span></footer>
-</main>
-
-<div id="competition" hidden>
- <div id="panes"></div>
- <button id="pause" title="Pause (Esc)" aria-label="Pause">Ⅱ</button>
- <div id="countdown"></div>
-</div>
-
-<dialog id="options">
+<canvas id="snow" aria-label="SnowWorld Speed Skating on the outdoor oval"></canvas>
+<main id="hud"><template id="screen"> <header>
+  <a class="tile logo" href="../index.html" title="All SnowWorld games" aria-label="All SnowWorld games" style="color:inherit;text-decoration:none;pointer-events:auto">
+   <svg viewBox="0 0 54 54" aria-hidden="true">
+    <circle cx="27" cy="27" r="26" fill="#117c93"/>
+    <path d="M4 37 18 13l6 10 8-14 18 28Z" fill="#f2faff"/><path d="M22 29 32 14l9 15-9-6-5 6Z" fill="#74d4e8"/>
+    <path d="m4 37 46-5-3 7H7Z" fill="#ff5737"/>
+   </svg>
+   <div><small>SNOWWORLD</small><strong>Speed Skating</strong></div>
+  </a>
+  <a href="../index.html" title="All SnowWorld games" aria-label="All SnowWorld games" class="duoHome"><svg viewBox="0 0 82 49"><path fill="#47f2df" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg></a><div data-ui="racerName" class="tile"></div>
+  <div data-ui="lap" class="tile"></div>
+  <div class="tile clock"><small data-ui="clockLabel">RACE TIME</small><strong data-ui="time">0:00.00</strong></div>
+  <button data-ui="menuButton" title="Settings and controls (Esc)" aria-label="Pause and settings" class="tile">Ⅱ</button>
+ </header>
+ <div data-ui="progress" hidden><i></i></div>
+ <div data-ui="split" class="tile" hidden></div>
+ <div data-ui="stage" class="tile" hidden></div>
+ <div data-ui="restartHint" hidden></div>
+ <div data-ui="pulse" class="tile">
+  <div class="metric"><svg viewBox="0 0 32 26"><path fill="#ff614e" d="M4 2h9l1 7 10 4c3 1 4 3 4 6H4Z"/><path stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none" d="M8 19v3m13-3v3M2 24h27l2-2"/></svg><strong data-ui="speed">0</strong><small>KM/H</small></div>
+  <div class="bar"><i data-ui="rate"></i></div>
+  <div data-ui="pace"></div><div class="tank"><i data-ui="fuel"></i></div><div data-ui="energy"></div>
+ </div>
+ <div data-ui="map" class="tile">
+  <svg viewBox="-8 -8 176 114" aria-label="Oval map"><path data-ui="loop"/><path data-ui="travel"/><circle data-ui="home" r="5"/><circle data-ui="rival0" r="5"/><circle data-ui="rival1" r="5"/><circle data-ui="rival2" r="5"/><circle data-ui="marker" r="6"/></svg>
+  <div data-ui="distance"></div>
+ </div>
+ <section data-ui="race" hidden>
+  <div class="tile" data-ui="technique"></div>
+  <button data-ui="cam" class="tile">Camera</button>
+ </section>
+ <div data-ui="instructions"></div>
+</template></main>
+ <section id="pre">
+  <div class="tile choice">
+   <button id="mode"><small>RACE</small><strong id="modeName"></strong></button>
+   <button id="level"><small>SKATERS</small><strong id="levelName"></strong> <span>›</span></button>
+   <div class="laps"><small>LAPS</small><div><button id="less" aria-label="Fewer laps">−</button><strong id="lapCount"></strong><button id="more" aria-label="More laps">+</button></div></div>
+   <button id="go" class="hot">Start race <kbd id="goKey">Space</kbd></button>
+  </div>
+  <div id="best"></div>
+  <div id="tips"></div>
+ </section>
+<dialog id="settings">
  <button id="close" aria-label="Close">×</button>
- <div class="heading">SnowWorld Speed Skating</div>
- <h2 id="dialogTitle">Settings</h2>
- <div id="results" hidden></div>
- <div id="config">
-  <label>Night lighting<input id="dark" type="checkbox"></label>
-  <label id="splitRow">1v1 split layout
-   <select id="splitLayout">
-    <option value="side">Side-by-side (2 controllers)</option>
-    <option value="auto">Auto (stack on narrow screens)</option>
-   </select>
-  </label>
-  <label id="ruleRow">Rules strictness
-   <select id="strictRule">
-    <option value="standard">Standard (warnings + contact threshold)</option>
-    <option value="strict">Strict (instant DQ on cut/lane/hard hit)</option>
-   </select>
-  </label>
-  <p id="ruleHelp"></p>
-  <h3>Controls</h3>
-  <table>
-   <thead><tr><th>Action</th><th>VOYEE</th><th>Player 1</th><th>Player 2</th></tr></thead>
-   <tbody>
-    <tr><td>Steer / Lean</td><td>Left stick</td><td>A / D</td><td>← / →</td></tr>
-    <tr><td>Left stride push</td><td>ZL</td><td>Z</td><td>I</td></tr>
-    <tr><td>Right stride push</td><td>ZR</td><td>X</td><td>O</td></tr>
-    <tr><td>Crossover turn</td><td>B + steer</td><td>Left Shift</td><td>Right Shift</td></tr>
-    <tr><td>Aero tuck / draft</td><td>L</td><td>Q</td><td>P</td></tr>
-    <tr><td>Edge brake</td><td>R</td><td>R</td><td>↓</td></tr>
-    <tr><td>Look / Clap view</td><td>Right stick</td><td colspan="2">—</td></tr>
-    <tr><td>Restart heat</td><td>Hold + (#9) 0.6 s</td><td colspan="2">T</td></tr>
-    <tr><td>Pause / Settings</td><td>− (#8)</td><td colspan="2">Esc</td></tr>
-   </tbody>
-  </table>
-  <p>Alternate <strong>ZL</strong> and <strong>ZR</strong> in rhythm with the cadence sweet spot to build speed and trigger clap-skate extension on Long Track. Hold <strong>B + Steer</strong> through curves to execute tight crossovers. On Short Track, avoid heavy contact or cutting inside corner blocks—crossing the contact threshold triggers a fall and DQ.</p>
-  <div id="devices"></div>
+ <small>SNOWWORLD &nbsp; / &nbsp; SPEED SKATING</small>
+ <h2>Race settings</h2>
+ <div id="setup">
+  <label>Race<select id="race"><option value="0">Solo · against the clock</option><option value="1">Computer · four skaters</option><option value="2">1 v 1 · Split screen</option></select></label>
+  <label>Computer skaters<select id="strength"><option value="0">Easy</option><option value="1">Medium</option><option value="2">Hard</option></select></label>
+  <label>Laps<select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
  </div>
- <div class="actions">
-  <button id="resume"></button>
-  <button id="again">Restart</button>
-  <button id="home">Events</button>
- </div>
+ <div class="switches"><label><input type="checkbox" id="sound"> Sound</label><label><input type="checkbox" id="rumble"> Bump rumble</label></div>
+ <div id="padStatus"></div>
+ <div class="actions"><button id="test0">Test P1 rumble</button><button id="test1">Test P2 rumble</button><a href="../remote.html" target="_blank" rel="noopener">Controller test</a></div>
+ <table>
+ <thead><tr><th>Action</th><th>Voyee</th><th>Solo / P1</th><th>P2</th></tr></thead>
+ <tbody>
+ <tr><td>Ready / push</td><td>Hold A</td><td>Space</td><td>Enter</td></tr>
+ <tr><td>Steer</td><td>Stick</td><td>A / D</td><td>← / →</td></tr>
+ <tr><td>Recover</td><td>Hold ZL</td><td>L Shift</td><td>R Shift</td></tr>
+ <tr><td>Camera</td><td>Y</td><td>V</td><td>M</td></tr>
+ <tr><td>Restart</td><td>Hold +</td><td colspan="2">Hold T</td></tr>
+ <tr><td>Pause</td><td>−</td><td colspan="2">Esc</td></tr>
+ </tbody></table>
+ <p>At the start, X or 2 changes the race. Up / down changes laps. D-pad left / right or C changes the computer skaters. In 1 v 1 each skater presses ready. Two pads, a pad and keyboard, or a shared keyboard all work.</p>
+ <p>Hold push to sprint. Release it to cruise. Hold recover to glide and refill your stamina. Pushing the straights and recovering in the bends works well.</p>
+ <p>You always follow the oval. Steer to pick your line. The inside is shortest, but speed carries you wide in bends, so lean in or ease off. Skating close behind someone saves stamina. Bumps cost a little speed. Nobody falls and nobody is disqualified.</p>
+ <div class="actions"><button id="resume" class="hot">Resume</button><button id="reset">Back to start</button></div>
 </dialog>
-
+<dialog id="results">
+ <small id="finishLabel"></small><h2 id="final"></h2><p id="record"></p>
+ <div id="splits"></div>
+ <button id="again" class="hot">Back to start</button>
+</dialog>
 <script src="../three.min.js"></script>
-<script src="skate.js"></script>
-<script src="rink.js"></script>
-<script src="skater.js"></script>
 <script src="../snow-remote.js"></script>
-<script src="game.js"></script>
-</body>
-</html>
+<script src="speed-core.js"></script>
+<script src="speed-world.js"></script>
+<script src="speed-skater.js"></script>
+<script src="speed.js"></script>
+</body></html>

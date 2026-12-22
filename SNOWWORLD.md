@@ -1,94 +1,144 @@
-# SnowWorld • Project and physics guide
+# SnowWorld • Games, controls and physics
 
-Use this guide to resume development without the original conversations. It covers Pine Hollow, Ski Racing and Ski Jumping in [leiser1234/SnowWorld](https://github.com/leiser1234/SnowWorld). The [shared launcher](https://leiser1234.github.io/SnowWorld/) and all eight games are static browser pages. See [README.md](README.md) for the full game list.
+[Play SnowWorld](https://leiser1234.github.io/SnowWorld/) · [Test a controller](https://leiser1234.github.io/SnowWorld/remote.html) · [Repository](https://github.com/leiser1234/SnowWorld)
 
-**If you have five minutes**, open [index.html](index.html), try each game, then run the two checks below. Decide which game owns the change before editing. Pine Hollow and Racing both have a course called Hacksaw Ridge, but they have different physics, gates and controls.
+This guide covers **nine launcher games**, including Wingsuit and Speed Skating V2. The public site can lag behind local development. The physics values below are game tuning parameters.
 
-[Files and recovery](#files-and-recovery) · [Controls and saves](#controls-and-saves) · [Pine Hollow](#pine-hollow) · [Racing](#racing) · [Ski Jumping](#ski-jumping) · [Verification and release](#verification-and-release)
+**For players** — Choose a game below. Each chapter explains how to start, what changes the controls during play, and how the game judges a run. [Controller setup](#controller-setup) covers button numbers, remapping and the Torsten layout.
 
-## Files and recovery
+**For development** — Start with [How the games fit together](#how-the-games-fit-together), [Saves and personal bests](#saves-and-personal-bests) and [Verification and release](#verification-and-release). File paths refer to the combined `SnowWorld-Pages` checkout unless identified as standalone. The standalone working folders are listed in the source map.
 
-The combined repository contains everything required to play. If the working folders disappear, clone the repository or extract a complete source snapshot. From its root, run these commands in PowerShell.
-
-```powershell
-node checks.cjs
-node jump-checks.cjs
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-Open [the local site](http://127.0.0.1:8000/) in a desktop WebGL browser. Stop the server with Ctrl+C. The HTML files also open directly. Serving them together gives you a consistent browser origin for saves. The server and Node tests are optional for play. There is no npm install, bundler, database or account service.
-
-### Which file owns what?
-
-Each page loads the bundled [Three.js r160](three.min.js) first. The following scripts share globals **within one page** and run in the order listed. Follow the actual HTML script tags when debugging startup. The three games run in separate documents.
-
-| Page | Scripts in dependency order | Styles and launcher image |
+| Game | Players and format | Entry in the combined checkout |
 |---|---|---|
-| [Pine Hollow](play.html) | [world.js](world.js) → [build.js](build.js) → [ski.js](ski.js) → [impacts.js](impacts.js) → [mountain.js](mountain.js) → [yeti.js](yeti.js) → [play.js](play.js) | [style.css](style.css), [meadow.jpg](meadow.jpg) |
-| [Racing](racing.html) | [race.js](race.js) → [alpine.js](alpine.js) → [skier.js](skier.js) → [game.js](game.js) | [racing.css](racing.css), [race.jpg](race.jpg) |
-| [Ski Jumping](jumping.html) | [jump-physics.js](jump-physics.js) → [jump-arena.js](jump-arena.js) → [jump.js](jump.js) | [jump.css](jump.css), [jump.jpg](jump.jpg) |
+| [Pine Hollow](#pine-hollow) | One player, five activities in a continuous playground | `play.html` |
+| [Ski Racing](#ski-racing) | Solo, simultaneous split screen or untimed practice | `racing.html` |
+| [Ski Jumping](#ski-jumping) | Solo or two alternating jumpers, three jumps each | `jumping.html` |
+| [Free Ski](#free-ski) | Solo, two high-speed mountains and practice starts | `free-ski/index.html` |
+| [Sliding](#sliding) | Solo, two people on one bobsled, or alternating timed runs | `sliding.html` |
+| [Biathlon](#biathlon) | Solo or simultaneous split screen | `biathlon.html` |
+| [Free Skating](#free-skating) | Figure skating or hockey, one or two players sharing a camera | `skating.html` |
+| [Speed Skating](#speed-skating) | Solo, three computer opponents or simultaneous split screen | `speed-skating/index.html` |
+| [Wingsuit](#wingsuit) | Solo or two pilots flying together in split screen | `wingsuit/index.html` |
 
-All three pages load [snow-remote.js](snow-remote.js) before the final game script. Preserve this dependency when copying a standalone game. Start/+ (#9) restarts on a 0.6 s hold in both ski modes and Ski Jumping free play. The minus button (#8) opens settings or pauses. Ski Jumping competition disables retries.
+## How the games fit together
 
-The launcher owns its own inline CSS, snow animation and input polling. It uses ordinary relative links so the site works under the GitHub Pages project path. Preserve `.nojekyll`, `Nunito.ttf`, [Nunito's license](Nunito-OFL.txt) and [Three.js's license](three-LICENSE.txt). Treat a Three.js upgrade as a separate migration because the current pages expect a global `THREE`.
+The combined site starts at `index.html`. Choose a card with the arrows, D-pad or left stick, then press Enter or A. The top-left SnowWorld logo in a combined game links back to the launcher. Nested games use `../index.html`. The controller tester is a separate page. Use Pause → Menu in Wingsuit to change mountains without returning to the launcher.
 
-### Standalone projects and the combined site
+**Opening a card loads a new document.** Each game creates its own simulation, scene, clocks and controller state. A change of activity *inside Pine Hollow* keeps the same snow, tracks and snowmen. Opening Racing instead creates a different Hacksaw Ridge. There is no transfer of the skier, weather, puck, stamina, live match or replay between pages. Two-player modes run locally in the same browser. There is no network matchmaking or central save server.
 
-The original working folders below are relative to the local software projects directory. The combined checkout is called `SnowWorld-Pages`. At this baseline its game logic matches the standalone projects apart from the integration changes below. These copies do not synchronize automatically.
+### What is actually shared
 
-| Standalone folder | Combined site destinations |
-|---|---|
-| `SnowWorld` | Its `index.html` becomes `play.html`. Keep its JS filenames. |
-| `SnowWorldRacing` | Its `index.html` becomes `racing.html`. Keep `game.js`, `race.js`, `checks.cjs` and the other racing filenames. |
-| `SnowWorldSkiing/SkiJumping` | Its `index.html` becomes `jumping.html`. Rename `physics.js` → `jump-physics.js`, `arena.js` → `jump-arena.js`, `game.js` → `jump.js` and `checks.cjs` → `jump-checks.cjs`. Keep `jump.css`. |
+| Connection | What carries over | What to check after an edit |
+|---|---|---|
+| Four ski games | `ski-profile.js` reads the same Torsten preference on the same origin. Each game maps actions in its own input code. | Check both profiles, prompts, held actions, retries and the second racer. Reload other open pages to pick up changes. |
+| Biathlon and Free Skating | Both pages load `biathlon-core.js` and `nordic-world.js`. Skating reuses Pine Run’s lake coordinates and ice, clears the foreground and lowers the shore. | Test both shores, the space behind each goal, the Biathlon lake and both starting views. Keep the combined lake changes when updating Biathlon. |
+| Racing and Free Ski | Related steering and launch math. Skyfall uses a stored Knife Edge length as a scale reference. | Changing `race.js` does not retune Free Ski automatically. Check crest launches and landing zones separately. |
+| Free Ski and Wingsuit | Wingsuit adapts Zermatt lodge, lift and forest designs to a landing field. | Separate scenery code and height fields. Changing the skiing village does not move the flight target. |
+| Names reused across games | Pine Hollow and Racing each have Hacksaw Ridge. Sliding and Biathlon each have Glacier Pass. | Identify the HTML page before changing course data. Each has its own timing and rules. |
+| Shared browser storage | A browser origin can share preferences even between different page paths. | Check [storage keys](#saves-and-personal-bests) before changing settings or records. |
 
-**Never copy a standalone folder wholesale over the shared site.** That can replace the launcher, Racing controller logic, tests or README. Keep these integration edits when bringing across changes.
+### Source map
 
-- All three site pages use the shared root copies of Three.js and Nunito. Standalone pages and styles use `vendor/`. Preserve each page's “Choose another game” links and the launcher's images.
-- Racing uses version queries on selected script URLs. Revise the appropriate URLs when refreshing cached scripts. This is independent of the record versions described below.
-- The Jumping test imports `./jump-physics.js`. Both versions track button history per browser gamepad index, including the inactive pad. A held A press from the launcher or the previous round must be released before it can launch a jump.
-- A single-file HTML export embeds code, styles and assets. Regenerate it from source after edits. Editing an export does not update the game in the repository.
+Standalone folder names are relative to the software projects directory. The site copies and working folders do **not** synchronize automatically. To change what the launcher runs, follow its link and inspect the scripts loaded by that HTML page. Preserve relative paths, query strings and the order of classic scripts, which share globals within a document.
 
-## Controls and saves
+| Standalone folder | Simulation and world in the combined site | Input, rendering and integration notes |
+|---|---|---|
+| `SnowWorld` | `world.js`, `build.js`, `ski.js`, `impacts.js`, `mountain.js`, `yeti.js` | `play.js`, `style.css`. Standalone `index.html` becomes `play.html`. |
+| `SnowWorldRacing` | `race.js`, `alpine.js`, `skier.js` | Root `game.js` and `checks.cjs` belong to Racing. Use `racing.html` and `racing.css`. |
+| `SnowWorldSkiing/SkiJumping` | `physics.js` → `jump-physics.js`, `arena.js` → `jump-arena.js` | `game.js` → `jump.js`, `checks.cjs` → `jump-checks.cjs`. Update the test import and use `jump.css`. |
+| `SnowWorldSkiing/ExtremeSkiing` | In `free-ski/`, use `glacier.js`, `ice.js`, `crevasse.js`, `village.js` and `rider.js`. | `descent.js`, `glacier.css`. The standalone home handler opens the selector. Keep the combined logo link to the launcher. |
+| `SnowWorldBobsled` | `slide-physics.js`, `slide-resort.js`, `slide-track.js`, `slide-sled.js` | `slide.js`, `slide.css`. All three sports share this page. |
+| `SnowWorldBiathalon` | `biathlon-core.js`, `nordic-world.js`, `nordic-skier.js` | `biathlon.js`, `biathlon.css`. The working folder retains the spelling “Biathalon”. |
+| `SnowWorldFreeskate` | Shared Nordic files, then `lake-core.js`, `lake-scene.js` | `lake.js`, `lake.css`. This folder also contains earlier copies of other games. Import only the intended files. |
+| `SnowWorldSpeedSkatingV2` | In `speed-skating/`, use `speed-core.js`, `speed-world.js`, `speed-skater.js`. | Copy the standalone `speed-skating.html` as `speed-skating/index.html`. Keep `speed.js`, `speed.css` and `speed-checks.cjs` there and point shared asset and home URLs up one level. |
+| `SnowWorldWingsuit` | In `wingsuit/`, use `flight.js`, `world.js`, `village.js`, `ridge.js`, `pilot.js` | Keep `game.js`, `flight.css` and `checks.cjs` in the subfolder. Use the parent directory for Three.js, Nunito and `snow-remote.js`. |
 
-The **Torsten Button profile** checkbox in the settings of the four skiing games restores the earlier controller layout. The table below shows the default. With Torsten enabled, hold B to carve, tap L to jump and Y to stop. Pause with minus. In Free Ski, B also spreads the skis in flight and tapping X retries a section. In Ski Jumping, ZL handles both takeoff and landing with separate presses. Keep [ski-profile.js](ski-profile.js) with all four games. The preference uses the browser key `snowworld.ski.torsten.1` and applies to both racers.
+The combined project bundles Three.js, Nunito, licenses, launcher images and `.nojekyll`. The game pages use a global `THREE`. A standalone build may reference `vendor/` instead. Copying a whole standalone folder over the site root can replace the launcher, Racing scripts, tests or the shared lake. Keep the original source when generating any single-file export.
 
-The design target is a family playing locally with Voyee controllers or a shared keyboard. The face-button labels were corrected by playtesting. The default browser button indices are **A 1, B 0, X 3, Y 2**, L 4, R 5, ZL 6, ZR 7, − 8, Start/+ 9, R3 11 and D-pad up/down/left/right 12–15. Pine Hollow calls the triggers LZ/RZ. Other devices can expose different mappings.
+## Controller setup
 
-The launcher cycles with arrows, D-pad or the horizontal left stick. Enter or A opens the selected game. A held direction should advance once per deflection. Check the gamepad tester before assuming a particular controller button exists. The physical T button may be reserved by the pad. Keyboard T is a separate input.
+Click inside the game and press and release a button on each VOYEE. Verify both pads in `remote.html` if the game sees only one. Check each stick axis and button number. Two identical names are normal. The browser slot index distinguishes the devices, and there may be gaps. If both work in Windows `joy.cpl` but neither appears in the browser tester, retry in a focused Chrome tab and restart the browser before changing in-game mappings.
 
-| Action | Controller | Racing P1 | Racing P2 |
-|---|---|---|---|
-| Steer | Left stick | A / D | Left / Right |
-| Pole push | ZL | Z | Up |
-| Tuck | ZR | X | I |
-| Pizza brake | R | R | Down |
-| Sharp carve | Y plus steering | Left Shift | Right Shift |
-| Jump | B | L | O |
-| Hockey stop | L | Y | P |
-| Restart together | Hold + (#9) 0.6 s | T | T |
+| Physical label | Browser index | Meaning |
+|---|---|---|
+| B / A / Y / X | 0 / 1 / 2 / 3 | SnowWorld follows the labels printed on the tested controller. |
+| L / R | 4 / 5 | Shoulder buttons |
+| ZL / ZR | 6 / 7 | Triggers, also labeled LZ / RZ in Pine Hollow |
+| − / + | 8 / 9 | Minus and Plus or Start |
+| R3 | 11 | Click the right stick |
+| D-pad ↑ / ↓ / ← / → | 12 / 13 / 14 / 15 | Separate from the two analog sticks |
+| Left / right stick axes | 0–1 / 2–3 | Usually horizontal then vertical. Pine Hollow supports axis reassignment. |
 
-Pine Hollow skiing mostly follows Racing P1. A changes skis, R3 changes course, and holding + (#9) for 0.6 s returns to the summit. Keyboard K or B changes skis, C changes course and Space also pushes. In Ski Jumping, each stick controls an arm. B takes off and ZL prepares the landing. X also pauses in all three games.
+The controller’s printed **T** may be reserved by the hardware. **Keyboard T** is a separate key. A brief accidental tap of + should not reset a run. The usual controller hold is **0.6 seconds**. Keyboard retry timing varies by game.
 
-### What survives a reload
+### Remapping and the Torsten Button profile
+
+- `remote.html` saves the selected restart button by device signature under `snowworld.remote.1.` plus the ID, mapping and button/axis counts. Identical models can share this setting while remaining separate players. **Sliding, Biathlon, Free Skating and Speed Skating V2** use that preference through `SnowRemote.reader()`. Avoid mapping restart onto another action.
+- Pine Hollow uses its own **G** mapping screen. Ski Jumping has a separate button map. Racing, Free Ski and Wingsuit explicitly request #9. Free Ski also has a separate section retry. Loading `snow-remote.js` alone does not imply the tester can change a game's retry.
+- The **Torsten Button profile** checkbox uses `snowworld.ski.torsten.1`. The profile affects Pine Hollow skiing, Racing, Free Ski and Ski Jumping, including both Racing players. Keyboard bindings stay fixed. An action may change when a player enters the air or finishes a run.
+
+| Action | Default | Torsten |
+|---|---|---|
+| Sharp carve while steering | Hold Y | Hold B |
+| Jump on skis | Tap B | Tap L |
+| Hockey stop | L | Y |
+| Push / tuck / pizza | ZL / ZR / R | Same |
+| Pause in Pine Hollow skiing, Racing and Ski Jumping | X or − | − |
+| Free Ski pause / retry section | X / hold − | − / tap X |
+| Free Ski spread eagle in flight | ZL | B |
+| Ski Jumping takeoff / landing | B / fresh ZL | ZL / fresh ZL |
+| Ski restart when permitted | Hold + | Same |
+
+Ski Jumping also accepts its mapped jump trigger on the inrun. Its X pause shortcut applies only when pause is on #8 and X is free. The default B action opens the hill menu outside a jump and takes off during the inrun. The Torsten option changes the takeoff action. It does not change the landing requirement.
+
+### Sharing controllers
+
+For simultaneous play, use separate pads, two keyboard layouts or a pad and keyboard. In Ski Jumping and Sliding competition the active player gets their own pad when two are present. With one controller, pass it between turns. Sample the idle pad’s button history too, so holding A through a handoff cannot trigger the next start. Sliding co-op has two different roles. Free Skating shares a camera. Racing, Biathlon, Speed Skating and Wingsuit each provide separate views.
+
+## Saves and personal bests
+
+A save belongs to a browser profile and origin. Local files, localhost and GitHub Pages may each have different storage. Moving files or switching browsers does not transfer records. A missing record on a new origin does not establish that an old one was erased. Keep unrelated settings and records when updating a game's storage format.
 
 | Game | Browser storage | Boundary |
 |---|---|---|
 | Pine Hollow | `pine.settings`, `pine.voyee`, `pine.mountain` | Preferences, mapped controls, chosen skis and course. The code understands an older `pine.pad` layout. Snow, objects, tracks and the Yeti are in-memory state. |
 | Racing | `swr.1.prefs`, `swr.1.records` and sessionStorage `swr.1.session` | Personal and tab-session bests are separate. Each record includes the five splits from that completed run. |
 | Jumping | `sj1.prefs`, `sj1.pad`, `sj1.telemarkRecords` | Best landed distance and best landed points are independent maxima per difficulty. Both players and all winds share that difficulty's records. Current match and replay are in memory. |
-
-Saves belong to the browser profile and origin. Copying the game files does not transfer them. A blank record table on localhost, another computer or a different browser does not establish that the old records were erased.
+| Free Ski | `snowworld.falcon.distance.1` and `snowworld.skyfall.distance.1` | Longest flight per mountain. |
+| Sliding | `sws.1.prefs` and `sws.1.records` | Course, discipline and crew mode. Competition contributes to solo records. Preserve other entries if migrating these keys. |
+| Biathlon | `snowworld.biathlon.2` | Course, stop count and penalty rule distinguish best times. Both racers can set the same local record. |
+| Free Skating | Live lake state in memory | Possession, marks, attempts and scores belong to the current game. |
+| Speed Skating V2 | `snowworld.speedskating.2` | Records and settings for the outdoor oval are separate from Sliding. |
+| Wingsuit | `snowworld.wingsuit.1.settings` and `snowworld.wingsuit.1.records` | Mountain, event and starting point distinguish records. Eagle’s Spine adds the `ridge-` prefix. Session bests and replay live in memory. |
 
 ### Simulation conventions
 
-All three games integrate at **120 ticks per second**. Rendering follows `requestAnimationFrame`. Frame-time caps are 0.12 s in Pine Hollow, 0.20 s in Racing and 0.14 s in Jumping. A long stall can slow simulated time. Keep one-shot input events separate from held controls and consume a tap only once across multiple physics steps.
+Pine Hollow, Racing, Jumping, Free Ski, Sliding, Biathlon, Free Skating and Wingsuit use **120 simulation steps per second**. Rendering follows `requestAnimationFrame`. Consume a tap once even when a display frame runs several physics steps. A hold continues across steps. Keep launch, retry, fire and reload edges separate from sustained input. A long stall can slow simulated time because frame deltas are capped.
 
 Use metres, seconds, radians and m/s internally. Multiply speed by 3.6 for km/h. Gravity is 9.81 m/s². Y is up and downhill travel generally increases Z. Pine Hollow faces downhill at heading π, Racing at angle zero, and Jumping mirrors simulated lateral X when drawing. Check signs before porting movement or camera code.
 
 ## Pine Hollow
 
 This is the shared winter playground. Moving between activities should preserve the world you just changed. The visible tracks and the extra speed on packed snow are part of the play.
+
+**Setup.** Press G to inspect, pin or remap a pad. Automatic selection follows a newly pressed button or moved axis, then falls back to the current or first pad. A pinned pad takes priority while connected. Use the settings panel for stick swap, look inversion, sensitivity, dead zone, tree contact, sled steering and snow recovery. Escape or − opens options. H opens help.
+
+| Activity | VOYEE | Keyboard or mouse |
+|---|---|---|
+| Move / look | Left / right stick by default | WASD / arrows or drag |
+| Change activity | D-pad ↑ / ↓ in all modes | 1 snowballs, 2 building, 3 sledding, 4 catching, 5 skiing |
+| Throw / enlarge / preview / charge | A / B / hold L / hold R | Space / B / hold L / hold R |
+| Roll, lift or place / scoop or drop | A / B | Space / B |
+| Select decoration / cycle style / clear / finish | L or R / A / B / X | Click the category / Space / B / E or Finish |
+| Sled start / brake / return to top | A / hold B / X | Space / hold B / T |
+| Catch a flake | Hold B beneath a crystal | Hold B |
+| Ski equipment / course | A / R3 | K or B / C |
+| Ski push / tuck / pizza | ZL / ZR / R | Space or Z / X / R |
+| Ski jump / sharp carve / hockey stop | B / hold Y and steer / L | L / hold Shift and steer / Y |
+| Step clear of a tree / restart mountain | D-pad ← or → / hold + | A or D / T |
+| After the ski finish, switch to sledding | B | Space |
+
+The ski rows use the default profile. See [Torsten](#remapping-and-the-torsten-button-profile) for the alternate actions. Outside skiing, D-pad ← / → and keyboard Q / Tab also switch activities. The workshop's clickable categories work without a controller.
 
 ### World layout and snow
 
@@ -129,7 +179,20 @@ Use 1–5 for the five modes, WASD to move, arrows or mouse to look, G for contr
 - Playground gates are two-pole openings. Downhill is 10.8 m wide, roughly every 57 m along Z. Slalom is 4.7 m wide, roughly every 23 m with 11 m combinations. Misses add 2 seconds. The dedicated Racing game's single-pole rules are separate.
 - `yeti.js` allows one encounter per summit reset. Trigger on the upper hill at speed ≥3 m/s, within 26 m of the boundary and ≥18 m from center. The Yeti stays on the outside shoulder, at least 10.65 m from center. Slowing or stopping makes it leave toward the trees. Three continuous seconds of tuck make it fall behind and disappear only once behind and out of view. Preserve the distinction between `leaving` and `fallingBack`.
 
-## Racing
+## Ski Racing
+
+Choose a course with D-pad ← / →, the left stick or keyboard arrows. From the menu, B or D-pad ↑ switches player count, Y or D-pad ↓ switches race and free ski, and L toggles night. Keyboard equivalents are P, F and N. Start with A, Enter or Space. Set the missed-gate rule in settings. Pause with −, default X, or Esc. Both players restart together.
+
+| Action | Controller | Racing P1 | Racing P2 |
+|---|---|---|---|
+| Steer | Left stick | A / D | Left / Right |
+| Pole push | ZL | Z | Up |
+| Tuck | ZR | X | I |
+| Pizza brake | R | R | Down |
+| Sharp carve | Y plus steering | Left Shift | Right Shift |
+| Jump | B | L | O |
+| Hockey stop | L | Y | P |
+| Restart together | Hold + (#9) 0.6 s | T | T |
 
 `race.js` owns profiles, terrain, gates, timing and `advance`. `alpine.js` builds the resort. `skier.js` handles poses, traces and camera. `game.js` handles input, split screen, results and saves. Keep physics runnable in Node without WebGL.
 
@@ -178,6 +241,18 @@ The five splits occur at 1/6 through 5/6 of along-hill distance. Interpolate cro
 
 ## Ski Jumping
 
+| Action | VOYEE | Keyboard |
+|---|---|---|
+| Hill settings / change option | B when idle / D-pad | B or M / arrows |
+| Return to beam, then push off | A twice with a release between | Enter twice |
+| Tuck on the ramp and hold flight posture | Hold ZR | Hold either Shift |
+| Takeoff / request Telemark | B / new ZL press | Space / new Space press |
+| Left arm / right arm | Left stick / right stick | WASD / arrow keys |
+| Pause / retry the same wind in free play | − or default X / hold + | Esc / T |
+| Replay at results | L | Click Replay |
+
+From the initial beam you need only one push-off press. After a scored jump the first press restores the beam. Torsten uses separate ZL presses for takeoff and landing. The controller mapping panel can change the physical buttons.
+
 `jump-physics.js` owns the hill, flight and scoring. `jump-arena.js` draws the venue and articulated jumper. `jump.js` controls the beam, settings, competition, records, HUD, vibration and replay. The central challenge is timing takeoff and trimming the flight. Playtesting led to removing the two-stick flare and L/R stance selection.
 
 ### Hill geometry and takeoff
@@ -210,17 +285,393 @@ Free play can choose P01–P06 or Random when wind is enabled. Hold + (#9) for 0
 
 The default pad dead zone is 12% and vibration strength is 55%. Rumble pulses on the inrun, stops at the lip and returns briefly at touchdown. Test with a physical controller because browser simulation can only verify the commands.
 
+## Free Ski
+
+Choose **Falcon Ridge** or **Skyfall Glacier** with D-pad ↑ / ↓ or keyboard Up / Down. Select Full descent or a rolling practice start with left / right. Practice continues to the finish. The two direct paths are `free-ski/index.html?mountain=falcon` and `free-ski/index.html?mountain=skyfall`.
+
+| Action | VOYEE | Keyboard |
+|---|---|---|
+| Choose start | D-pad left / right | Left / right |
+| Start | A | Enter |
+| Steer | Left stick | A / D or left / right |
+| Look | Right stick | J / K for horizontal |
+| Tuck | Hold ZR | Hold X or up |
+| Jump | B | Space or L |
+| Pole push | ZL | Z |
+| Sharper turn | Y and steer | Shift and steer |
+| Brake | R | R or down |
+| Hockey stop | L | Y |
+| Retry current section | Hold − for 0.6 s | Hold F for 0.6 s |
+| Restart mountain from summit | Hold + (#9) for 0.6 s | Hold T for 0.6 s |
+| Pause / controls | X | Esc |
+
+**Retry is deliberately split.** Hold + for a full summit restart in either profile. In the default layout hold − to retry the current section. Torsten uses a tap of X for the section and − for pause. F and T always require a hold. Push after stopping to resume.
+
+### Aerial controls on both mountains
+
+Use the six main launches on Skyfall or the three orange launches on Falcon Ridge. Normal hops, bypasses and the smaller teal jumps do not unlock tricks. The HUD shows Trick zone when the skier has cleared the lip.
+
+| Action | VOYEE | Keyboard |
+| --- | --- | --- |
+| Backflip, hold to repeat | A | Q |
+| Spread eagle | ZL | E |
+| Daffy | Y | C |
+| Adjust flight line gently | Left stick | A / D or arrows |
+
+Combine holds to rotate while posing. Once there is too little flight time for a full flip, no new rotation starts. The simulation checks the trajectory against terrain ahead, locks out trick input near contact and brings the skis back into alignment. The normal sharp turn and hockey stop controls apply on the ground.
+
+Torsten substitutes B for spread eagle. The same button on the ground carves sharply. Y still makes a daffy in the air. The hockey stop becomes a controlled sideways slide inside Snow Roll.
+
+### Falcon Ridge
+
+The default mountain is 10.43 km long with a 6,306 m vertical drop. It starts on a 1.86 grade (about 62 degrees). The three orange launches have long, steep landing zones. Three smaller sections and an ice pass break up the descent.
+
+| Section | What to try |
+| --- | --- |
+| 01 Bell Tower | Stay straight and tuck to fly above the village and moving gondolas. The left bypass is a groomed diagonal ski trail into Zermatt. At the crossing, turn downhill to ski beneath the stone arch on the straight trail. Two narrower lanes weave between lodges. The gondola spans the village 196 m beyond the lip, 46 m above the middle of the trail. |
+| 02 Snow Roll | Traverse from right to left into the ice tunnel and turn back through a widening crevasse. Hold the hockey stop button (L, Torsten Y, keyboard Y) for a controlled sideways slide. Release it for speed. The passage narrows to a 3.3 m opening before Glasswater. |
+| 03 Glasswater | Land on the lake for spreading surface cracks. It remains solid. |
+| 04 Sawtooth | Aim at the middle saddle of the mountain chain and tuck for the crossing. Two lower ridges extend down both flanks. |
+| 05 Wind Shelf | Follow an unmarked narrow gap in the pines and land on the wider river ice. Fractures race ahead for three seconds. The banks flatten out before Overdrive. |
+| 06 Overdrive | Launch straight ahead or take the orange right bypass and hold ZR. Stay in the chute to carry 260 km/h through the merge and just beyond the last orange marks. |
+| 07 Home Stretch | Follow the turquoise dashes to the tree trails on either side. Carve into and out of the glades or follow the lanes through the village under a gondola and an open chairlift. The trail markings end at the village. Both lanes return to the finish straight. |
+
+### Skyfall Glacier
+
+Sky Hook is the uphill kicker. Hold ZR, keep the skis straight and press B as you cross the last orange chevron. The pop has a short grace period at the lip. At speed the terrain also launches you without pressing B.
+
+The blue posts mark the main route. Take the orange side trail to the left at Timber Gap or to the right at Raven Woods. The forest bypasses start roughly 350 m before the lip. Start turning before the snow falls away. The trees in the two groves slow a low skier instead of ending the run. Blue Mirror is a frozen, skiable lake. Red posts mark the edges of the playable terrain.
+
+### Launch and landing physics
+
+- `village.js` builds the village and both mountains’ impact cracks. The new profile is in `falconRidge()` with grades measured as vertical drop per horizontal metre. `timeToSnow()` probes the predicted surface intersection. Landing grades are gameplay calibration, not a real-world safety model.
+- `glacier.js` contains the terrain and 120 Hz simulation. The original Skyfall dimensions use metres. Positive Z is downhill, positive X is skier's left and Y is up. Scale all three axes together to make the marked 3D line three times Knife Edge's measured 3,098.4444 m. The path any skier actually follows can be shorter or longer.
+- Snow Roll uses shared cross sections in glacier.js for the skier, chase camera and vault in crevasse.js. The side walls guide the skier through the throat. Glasswater practice begins beyond the exit.
+- On both mountains wind resistance rises over the last 2 km/h before 200 km/h. A more efficient tuck on shallow terrain keeps travel time close to the original. Overdrive still has a 260 km/h bypass. Steering follows the Racing model, with assistance in the outer 22% of each half-width. Local pitch and lateral slip come from the height field. A look-ahead checks for natural lift. Manual jump adds 5.5 times the square root of speed in m/s divided by 20 to vertical speed. A natural launch accepts one impulse in its first 0.14 seconds. Flight uses gravity of 9.81 m/s² and carries horizontal velocity. The speedometer retains takeoff ski speed during flight. Landings are automatic.
+- Each launch has an approach grade, a lip grade and a steep face. Sky Hook has a negative lip grade, sending the skis uphill. The two bypasses average nearby heights outside the forest. Distances in the flight readout use horizontal displacement and height is clearance over the surface.
+
+Skyfall reference flights at full tuck from the summit, no steering, one starting push. The last two columns use a jump tap 10 m before each lip.
+
+| Feature | Natural flight | Timed jump | Air time |
+| --- | ---: | ---: | ---: |
+| First Light | 336 m | 397 m | 7.7 s |
+| Timber Gap | 401 m | 463 m | 8.7 s |
+| Blue Mirror | 229 m | 285 m | 5.3 s |
+| Sky Hook | 509 m | 581 m | 11.2 s |
+| Raven Woods | 432 m | 500 m | 9.3 s |
+| Last Horizon | 500 m | 567 m | 10.6 s |
+
+## Sliding
+
+Whistler opens on a fresh profile. Click Course in the upper left or press keyboard K or Voyee X before the first push. The browser remembers the last selection when local storage is available.
+
+Choose Solo, Co-op or Competition with the on-screen buttons, M, or D-pad left/right. Cycle Bobsled, Luge and Skeleton with S or D-pad up/down. Co-op is for two people aboard one bobsled. Tap A on a newly connected Voyee controller to wake it and release it. Start with the first stride or use Start push. In Co-op, both players must take a stride before the clock starts. The first controller drives. The second controller handles weight and brakes. With one pad, give the brakeman the arrow keys. With no pads, use both keyboard columns.
+
+| Action | Pilot keyboard | Brakeman keyboard | Voyee |
+|---|---|---|---|
+| Change course before first push | K | | Pilot X (button 3) |
+| Alternate strides | A / D | Left / Right | Each player alternates ZL / ZR |
+| Load at 40–49 m | Space | Up | Each player taps A |
+| Steer | A / D | | Pilot left stick |
+| Lean into turn | | Left / Right | Brakeman left stick or solo right stick |
+| Brake | | Down | Brakeman R or solo R |
+| Camera | C | | Pilot Y |
+| Pause and controls | Esc | | Pilot minus |
+| Restart | Hold T | | Pilot holds #9 (+) for 0.6 s |
+
+In Solo the brakeman copies your strides and follows you into the sled. The arrow keys also work for leaning and braking in Solo. The controller tester can change the restart binding. Reload after changing it. Choose a button that does not conflict with another action. File URLs may isolate storage per file. Serve both pages from one origin for shared preferences.
+
+Pick up the rhythm as the sled accelerates. Each runner contributes separately. Manual loading becomes available at 24 m. Loading early loses some speed. At 49 m the game loads any remaining runner with a small penalty. The crew tucks automatically. Use small corrections toward the bend and release before it ends. Weight shifts are a gentler steering input. Brake before a difficult entry if necessary. The finish starts automatic braking. Press Space or A to return to the start.
+
+### Competition
+
+Both players race the same event on the selected course. Changing courses is locked from the first push through the last result. Each gets two timed runs. Player 1 starts the first heat. The trailing player starts the second heat. If tied, Player 1 goes first. Add both run times in integer hundredths. Lower wins. The final runner sees the combined difference at five splits. Individual record times are separate for each discipline.
+
+Press a button on each controller to make both visible to the browser. Player 1 uses the first browser slot and Player 2 the second, including when the models are identical. Only the active player's controller drives, pauses or changes the view. The incoming player presses A on the result screen to take their turn, then starts with a separate press or a stride. With a single controller, pass it between players. The shared keyboard also works. Use minus or Escape to end a match. Restart is disabled until the match ends.
+
+Luge starts seated, paddles, then reclines feet first. Skeleton runs behind the tray and dives headfirst. Both use the same alternating push controls, load window and steering inputs as Solo. The new events share the course simulation with sport-specific steering, drag and speed limits. The test caps are 153 km/h for luge and 142.2 km/h for skeleton.
+
+### Why the sled climbs the bank
+
+`slide-physics.js` advances distance down the centerline, lateral arc length along the ice and lateral speed. Positive lateral motion is to the driver's right. The wall rises over the 52 m before a bend. The visible chute and simulation use the same sampled profile. The sled’s position on the wall changes its height and the distance it travels.
+
+- Turning produces signed outward acceleration `−speed² × curvature`. The normal gravity term is `g = 9.81 × cos(pitch)`. Lateral acceleration combines `outward × cos(bank) − g × sin(bank)`, steering and weight input, then subtracts `1.23 × lateral speed`. When a bend opens up, gravity pulls the sled back down.
+- A tighter radius or faster approach lifts the sled higher. The constant damping allows it to leave the wall between reversals. The previous extra force multiplier and load-sensitive damping made the late turns feel sticky.
+- The 1.16 m flat floor gives a centered 1.10 m sled about 3 cm on each side. Riding the bank is expected. Scraping the final 28 cm adds drag. A rim impact can cost up to 9.6% of speed with a 0.42 s cooldown. The G display combines gravity and cornering load and excludes impacts.
+- Bobsled caps are 147.6 km/h on Glacier Pass and 153 km/h on Whistler. Luge and Skeleton use their own push, drag, steering and skid values. Whistler scales aerodynamic drag to 44% of the base coefficient.
+- Five intermediate splits and the finish are spaced by sixths of course length. Times are accumulated in integer hundredths. Save keys begin with `glacier.3/` or `whistler.3/`. Keep earlier records separate when changing a course.
+
+### Whistler
+
+The game’s 1,450 m route drops 152 m to the timing line. The turn radii follow the reference plan recorded in the standalone `BOBSLED.md`. Lengths, vertical profile, scenery and transition shapes are game approximations. Cosine transitions ease into and out of the constant-radius portion.
+
+| Turn | Name | Entry–exit (m) | Radius (m) |
+|---|---|---:|---:|
+| 1 | Slingshot | 78–98 | 10 |
+| 2 | Fallaway | 143–192 | 15 |
+| 3 | Wedge | 202–281 | 70 |
+| 4 | Turn 4 | 308–391 | 20 |
+| 5 | Turn 5 | 409–456 | 100 |
+| 6 | Turn 6 | 466–559 | 25 |
+| 7 | Lueders Loop | 559–671 | 30 |
+| 8 | Str8 | 732–748 | 70 |
+| 9 | Lynx | 784–840 | 33 |
+| 10 | Lynx | 862–924 | 32 |
+| 11 | Shiver | 938–1039 | 33 |
+| 12 | Gold Rush Trail | 1062–1113 | 37 |
+| 13 | Holky’s 50/50 | 1113–1150 | 70 |
+| 14 | Gold Rush Trail | 1188–1248 | 33 |
+| 15 | Gold Rush Trail | 1248–1285 | 32 |
+| 16 | Thunderbird | 1285–1420 | 32 |
+
+| Turns | Driving notes |
+|---|---|
+| 1–3 | Slingshot goes right before two lefts, Fallaway and Wedge. The steepest grade is 20% between 208 and 253 m. |
+| 4–7 | A right and two lefts lead straight into the right-hand Lueders Loop. |
+| 8–10 | After 61 m of straight ice, Str8 bends right with a 70 m radius for a short 8° bend. Set up for both Lynx lefts. |
+| 11 | Shiver bends right with two dips in pitch. |
+| 12–15 | The gold rim marks Gold Rush Trail. After the opening left, Holky’s 50/50 turns right. Release the steering as you exit. The next 38 m (1,150–1,188 m) are straight, giving the sled about 0.95 s to descend the bank at 144 km/h. Enter the left before split five, then turn right. |
+| 16 | Thunderbird turns right through 180 degrees from 1,285 to 1,420 m. The last 30 m climb to the finish. |
+
+Five spectator bridges span the track at 118, 267, 432, 813 and 989 m. A covered gallery sits on the straight before Str8. The finish includes 200 m of additional braking space beyond the clock.
+
+### Glacier Pass
+
+The 2,800 m course has 16 turns and about 316 m of vertical drop. From Cathedral onward the gaps between turns are 34–58 m. The 312 m descending carousel starts at 1,302 m and ends at 1,614 m, passing underneath the approach. Its outside lip reaches 5.7 m. The bobsled speed limit is still 147.6 km/h.
+
+### Calibration
+
+In the scripted two-person bobsled test, a clean run takes 87.33 s on Glacier Pass and 55.61 s on Whistler. Coasting after the same launch takes 92.92 s and 65.61 s respectively. The clean test pilot now looks 2 m ahead. The previous 5 m preview is also tested on Whistler and can touch the rim in Thunderbird. These numbers are calibration references for the steering and weight inputs in slide-checks.cjs.
+
+## Biathlon
+
+Choose Solo or 1 v 1 at the starting line. Press X on the first Voyee or 2 on the keyboard to switch. Tap a button on each controller so the browser detects it. In 1 v 1, orange P1 is on the left and teal P2 on the right. Each presses A once to ready up. A three-second countdown starts when both are ready. Clicking Start race readies both together.
+
+The first detected pad goes to P1. Add a second pad for P2 or use the second keyboard layout. Shared keyboard play works without any pads. The game pins each controller by browser index, including identical models. Unplugging a player's pad pauses the race. Reconnect and close the menu to continue. Both players can pause or hold restart.
+
+| Action | Voyee | Solo or P1 keyboard | P2 keyboard |
+| --- | --- | --- | --- |
+| Ready or sprint | A | Space | Enter |
+| Steer or aim | Left stick, either stick to aim | WASD | Arrows |
+| Recover or steady | ZL | Left Shift | Right Shift |
+| Fire one shot | ZR | Space | Enter |
+| Reload once | B | R | 0 or / |
+| Camera | Y | V | M |
+| Pause | Minus | Esc | Esc |
+| Back to start | Hold + for 0.6 s | Hold T | Hold T |
+
+At the start, choose course with D-pad left or right or C, range stops with up or down, and penalties with B or P. You can also use the settings panel. When playing solo, the arrows, either Shift key and mouse work too. In either mode, move the mouse inside a player's scope to aim, left-click to fire and right-click to reload.
+
+### Race format
+
+Set one to five shooting stops. Each stop follows a full loop. You always ski one final loop after the last stop. The default three stops give four laps and 15 shots. Each player has a separate heart rate, stamina reserve, breath meter, reload, targets and clock. In 1 v 1, five timed checkpoints per lap show the gap only once both players have crossed. The yellow map dot marks the other skier.
+
+A miss either adds four seconds to the clock or sends the skier around a 52 m penalty loop after that visit to the range. The loop counts actual skiing time, with no extra four-second charge. The winner is determined by adjusted time after both finish. The results include trail time, range time, hits and penalties for every lap. The final lap has no shooting.
+
+#### Pace the race
+
+The skier follows the loop. Steer inside bends and avoid the soft shoulders. Hold push to sprint. Release it to cruise. Stamina carries over to the next lap. An empty tank slows you down even if you keep holding push. Save some for the finish. Downhill tuck and the range let you recover a little. Hold ZL under the red 40 m arch to lower your heart rate and recover faster.
+
+| Course | Length | Typical paced lap in simulation |
+| --- | --- | --- |
+| Pine Run | 260 m | 29–32 seconds |
+| Summit Lake | 475 m | 53–57 seconds |
+| Glacier Pass | 800 m | 91–96 seconds |
+
+The estimates exclude the range. They use the pacing strategy in the checks. Glacier Pass is 68% longer than Summit Lake. Arrow signs are reserved for sharp bends and spaced at least 36 m apart.
+
+#### Why pacing affects both halves of the race
+
+In `biathlon-core.js`, energy ranges from 0 to 1. Fatigue increases as energy drops below 44% and reaches its maximum around 3%. Full sprint input targets an effort of `1 − 0.8 × fatigue`. Ski speed is driven toward `5.7 + 4.3 × effort − 0.85 × fatigue` m/s before hill, shoulder and other corrections. Uphill grade subtracts from acceleration. Pushing on tired legs gives less return. At the range, energy recovers slowly while pulse moves toward 90.
+
+The reticle combines pulse, breathing and fatigue. Strain rises from zero at 95 bpm to one at 180 bpm. The sway multiplier starts at `0.14 + 0.67 × strain + 0.46 × fatigue`. Steadying suppresses up to 82% of that movement when fresh and 58% when fully fatigued. This is why slowing before a range can save time even after a fast lap.
+
+#### Standing range
+
+Watch the skier retrieve the rifle and raise it to the shoulder. Aim the centre dot at a black plate. A white plate has already been hit. A high pulse and low stamina both increase sight movement. Hold ZL briefly to steady the sight. Release between shots to refill. When empty, release until at least one third has returned.
+
+Press B once after each of the first four shots. You can aim during reload. The minimum shot interval is 1.25 seconds and the reload itself takes at least 0.9 seconds from pressing B. The next shot requires both timers to finish. Pressing reload immediately lets the timers overlap. The camera kicks up briefly after each shot and an impact dot shows where it landed.
+
+#### Vibration
+
+Enable Shot rumble in settings and click Test P1 rumble or Test P2 rumble. The test sends a 350 ms pulse. Shots request 145 ms at full strength on the firing player's pad only. Pulse accepted means the browser accepted the command. It cannot confirm that the motor moved. If the browser reports no vibration support, check the controller mode and try another browser. The controller tester shows the raw inputs. Restart defaults to button 9 through snow-remote.js.
+
+## Free Skating
+
+Open `skating.html` or choose Free Skating from the launcher. The top-left logo returns to the launcher. Use the D-pad or left and right arrow keys to choose a mode. Press A or Space to start. X or Tab returns to the mode selector. Minus or Esc opens the controls. Hold + (button 9 by default) or T for 0.6 seconds to restart.
+
+Two people can use two controllers, share the keyboard or use one controller for P1 and the keyboard for P2. Wake each pad by pressing and releasing a button. The shared camera follows the action.
+
+| Action | Voyee | P1 | P2 |
+| --- | --- | --- | --- |
+| Skate | Left stick | WASD | Arrows |
+| Toggle forward / backward skating | B | B | N |
+| Brake | L in figure, B in hockey | Left Shift | Right Shift |
+| Change jump | ZR or D-pad left or right | Q / E | Comma / period |
+| Jump, wrist shot or steal | A | Space | Enter |
+| Select spin | D-pad up or down | R | Slash |
+| Hold to spin or tap to toggle lock | ZL | F | Semicolon |
+| Raise arms during spin | Left stick up | W | Up arrow |
+| Lower hips during spin | Right stick down | 2 | 9 |
+| Pull leg in during spin | Hold ZR | G | O |
+| Lock attacking goal | R3 | C | M |
+| Charge and release slap shot | ZR | G | O |
+| Pass | R bumper | H | P |
+| Aim / locked net corners | Right stick | 1 / 3 and 4 / 2 | 8 / 0 and 7 / 9 |
+| Crouching save | R3 | — | Right Shift |
+| Drop a puck after play | Y | Y | Y |
+
+### Figure practice
+
+Solo and pairs support Toe Loop, Salchow, Loop, Flip, Lutz and Axel. Tap B to turn around while keeping the same direction of travel. Tap ZR to cycle jumps. The first five start backward and the Axel starts forward. Press A to jump. After landing you return to your selected stance. Entries, rotations and landings are assisted. Each single uses one airborne turn except the forward-entry Axel, which uses one and a half. The skater glides out on the right foot. The landing count tracks completed animations. This first version has no judging or failed landings.
+
+Hold ZL to spin. Upright starts tall with your hands at your chest and one leg extended. Raise your hands overhead with the left stick up and crouch with the right stick down. Both controls respond to partial deflection. Hold ZR to pull the leg in and speed up. Release ZR to extend it and slow down. Release ZL to glide out. The D-pad also selects Sit (starts low, push the right stick up to stand) or Camel (starts tipped forward with the leg behind).
+
+### Pond hockey
+
+Practice solo or team up to shoot at the right net. In skater versus skater, P1 attacks right and P2 attacks left. Press A near the puck carrier to steal it. The first player to five goals wins.
+
+- Skate with the left stick and point with the right. The aim dots keep their direction when you release the right stick. Click the right stick (R3) with the puck to lock your attacking goal from any heading, even if already locked on a partner or spot. Tap ZL (LZ) to lock the net, your partner or a point on the ice. Tap ZL to unlock any target.
+- With the net locked, move the right stick to pick a spot on the goal face. The inset shows where you are aiming. Left and right select the two posts. Up and down set height. Keyboard players can combine the two axis keys shown in the table.
+- Press A for a wrist shot. Hold ZR to wind up and release it for a slap shot. Shots leave the blade after a short forward sweep. You can continue skating through the follow-through.
+- In partners mode R passes to a teammate, or to a locked point on the ice. A also passes if the teammate is locked. A teammate lock tracks movement, while an ice lock stays in place.
+- After a goal, save or miss in the goalie contest, keep skating. Press Y to drop a loose puck near centre ice and skate over it. After the last point, Y starts a new match.
+
+#### Skater versus goalie
+
+P1 has five attempts. Each attempt allows 15 seconds, starting on pickup for subsequent attempts. A goal earns one point for P1. Saves, misses and timeouts earn one for P2. P2 moves with the left stick and holds the right stick in a direction to make a save. Stick directions match the shooter's net inset.
+
+| Right stick | Goalie action | P2 keys |
+| --- | --- | --- |
+| Down-left | Right butterfly pad | 8 + 9 |
+| Down-right | Left butterfly pad | 0 + 9 |
+| Up-left | Blocker | 8 + 7 |
+| Up-right | Glove | 0 + 7 |
+| Press (R3) | Crouch | Right Shift |
+
+### Motion and puck physics
+
+- Jump entries use the selected edge and foot. Horizontal momentum carries through the air. The spin integrates angular speed so changing body shape keeps rotation continuous. With leg pull from 0 to 1, the rate target is `6.9 / (1 − 0.55 × pull)` rad/s. Drawing the leg in is quicker than extending it again.
+- A pass leaves the blade after 83 ms at 16 m/s. A wrist shot takes 117 ms and leaves at 18 m/s. A slap shot takes 145 ms after release and starts at `21 + 10 × charge` m/s, with charge capped after one second. A pass stays low. A net lock adjusts the arc toward the selected corner.
+- Horizontal puck velocity is multiplied by `exp(−drag × dt)`, using 0.045 in flight and 0.52 on ice. The 0.28 s pickup lock prevents immediate recapture. Check skater and puck boundaries together, especially behind the nets and at the far shore. The visual lake and playable shoreline need to agree.
+
+## Speed Skating
+
+Open `speed-skating/index.html` to race on the outdoor 400 m oval. See `speed-skating/README.md` for the V2 reference.
+
+| Action | Voyee | Solo / P1 | P2 |
+| --- | --- | --- | --- |
+| Ready or push | Hold A | Space | Enter |
+| Steer | Left stick | A / D | Left / Right |
+| Recover | Hold ZL | Left Shift | Right Shift |
+| Camera | Y | V | M |
+| Pause and controls | Minus | Esc | Esc |
+| Back to start | Hold + for 0.6 s | Hold T | Hold T |
+
+At the start, X or 2 changes the race, D-pad left / right or C changes the computer skaters, up / down changes laps.
+
+### How it plays
+
+- You always follow the oval. Steering picks your line and cannot turn you around.
+- Hold push to sprint, release to cruise, hold recover to glide and refill stamina. An empty tank slows you but never stops you.
+- The inside line is shortest. Above about 35 km/h a bend carries you outwards, so lean in or ease off. With the stick centred the skater leans for you.
+- Skating close behind someone saves stamina and adds a little speed.
+- Bumps push both skaters slightly apart and cost a little speed. There are no falls, no walls to bounce off and no disqualifications. The outside edge is soft snow that slows you gently.
+- Races are Solo, Computer (three skaters at Easy, Medium or Hard) and 1 v 1 split screen, from 1 to 6 laps. Everyone shares the ice, as in a mass start.
+
+## Wingsuit
+
+Open `wingsuit/index.html` or choose Wingsuit from the launcher. In the combined version, the logo returns to all games. The standalone version uses its own menu.
+
+### First flight
+
+Choose **Eagle’s Spine** for a 9.8 km wide, open ridgeline with a steep rock face above rolling hills, or **Devil’s Cathedral** for the original canyon. Records are separate for each mountain.
+
+Select **Free flight** and **Summit** to fly the full 6.55 km to Zermatt. Choose **Go to summit** to stand at the edge and look around. Take as long as you want. Press A or Enter again to start the countdown. Restarts also wait at the summit. Midair practice starts use the countdown directly. Try **Approach** to practice opening the parachute over the forest or **Canopy school** to start with an open wing above Zermatt. A neutral summit line takes about 3½ minutes, including the parachute descent. Canopy school takes about 30 seconds.
+
+For split screen, connect both controllers, press a button on each so the browser can see them, and set **Pilots** to **Two together**. Either pilot can start the shared countdown. The first controller slot flies red and the second flies blue. The keyboard remains active, so blue can join without a second pad. Both pilots share the mountain but have their own camera and controls. The flight ends when both have landed or crashed. A disconnected controller pauses the game.
+
+### Wingsuit controls
+
+| Action | VOYEE | Red keys | Blue keys |
+|---|---|---|---|
+| Select menu row / change setting | D-pad up or down / left or right | Arrow keys | Arrow keys |
+| Start | A | Enter | Enter |
+| Turn | Left stick sideways | A / D | J / L |
+| Dive / pull back | Left stick forward / back | W / S | Up / Down |
+| Spread / tuck | ZL / ZR | Q / E | U / O |
+| Hard bank | L / R | Z / C | K / semicolon |
+| Look around | Right stick | F / H | Numpad 1 / 3 |
+| Roll left / right | D-pad left / right | Left / Right arrows | N / M |
+| Deploy | B | Space | Enter |
+| Left / right canopy brake | ZL / ZR | Q / E | U / O |
+| Flare | A or both triggers fully | Left Shift | Right Ctrl |
+| Pause / controls | X | Esc | Esc |
+| Restart both pilots | Hold + (button 9) | Hold T | Hold T |
+| Change replay camera / exit replay | Y / B | V / Backspace | V / Backspace |
+
+The controls use SnowWorld's Nintendo-style button labels. Browser indices 0, 1, 2 and 3 are B, A, Y and X. Haptics are optional. Deployment requests one 1.5-second effect on the deploying pilot's controller. Actual vibration depends on what the controller and browser expose. Canopy school skips deployment.
+
+### Landing in the game
+
+- Tuck to draw your arms inward and accelerate. Spread your arms to increase drag and slow down. Use the D-pad for a full roll without changing your heading. Y still rolls right.
+- Bank gently to line up with the village. A dive exchanges height for speed. There is no motor. Smoke matches the suit and fades after deployment.
+- On a normal approach, open at the orange prompt. The canopy takes 1.5 seconds to inflate. If you flew low or turned away from the village, an early prompt can help you land elsewhere.
+- Steer with the left stick. The two triggers pull individual brakes. Sharp turns increase descent. Push halfway forward for more range, all the way to dive, or pull back to land shorter.
+- The white circle projects touchdown from your current glide and crosswind over the terrain. It does not predict future turns or obstacle impacts. Watch the short / long readout while aiming at the striped target.
+- Level the canopy and hold the flare when the green cue appears. A flare briefly reduces descent. Pulling too early exhausts that lift. Release to recharge it. Contact speed, descent rate, bank and distance from centre affect the result.
+
+### Modes
+
+- **Free flight** combines proximity, landmarks and landing points.
+- **Gate run** times the full course. Each missed ring adds 10 seconds. Land within 200 m of the target.
+- **Proximity** rewards sustained close flying. Land to keep your flight score.
+- **Precision** measures touchdown distance. A firm landing adds 20 m.
+
+Best results and preferences stay in this browser when local storage is available. Session records reset on reload. Replay covers the latest flight only.
+
+### Terrain, flight and touchdown
+
+- The two jumps use the same unpowered pilot simulation. Devil’s Cathedral is the original canyon, 980 m across. Eagle’s Spine extends from X = −4,900 to +4,900 m. Its launch shelf breaks into a steep rock and snow face, followed by a winding crest, hills and Zermatt. The ridge mesh samples the summit and crest more closely than distant slopes. Keep collision heights, visible ground and touchdown prediction aligned.
+- `flight.js` uses +Z toward the landing field, +X to the pilot’s left and Y up. The launch is at Y = 2,340 m and the target at Z = 6,550 m. Speed comes from exchanging altitude for motion. Positive sink means descending. The change in kinetic energy per unit mass follows `9.81 × sink − drag × speed`. Drag rises with speed squared. Pulling up trades speed for a lower descent rate, and lift fades at low speed.
+- The smoothed arm span changes the suit silhouette and drag. Diving or tucking draws the arms in. Spreading increases resistance. A full roll takes about 1.16 seconds and is distinct from banking to change heading. The red and blue pilots have matching smoke trails. Smoke fades after opening.
+- Deployment takes 1.5 seconds and requests a single 1.5-second vibration on the deploying pad. Flight, rolls, impacts and touchdown do not request rumble. The open canopy tends toward 9.7 m/s forward and 4.8 m/s down. Unequal brakes turn it. Hard banking adds sink. A moderate forward input stretches the glide, while full forward dives. A flare spends a reserve of lift that recharges after release.
+- The green prompt starts below 3.2 m clearance when enough flare remains. A soft touchdown needs an open canopy, descent at most 3.4 m/s, forward speed under 9 m/s and absolute bank under 0.48 radians. A firm landing allows descent below 7.6 m/s and bank below 0.82 radians. Obstacle contact and steep ground can still end the flight. The striped target has a 21 m radius.
+- Both pilots share the launch countdown and terrain. Each has separate input, camera, canopy and result. Side-by-side inflating canopies gently separate. The run waits for both pilots. The current replay uses sampled positions and orientations and must never score twice.
+
 ## Verification and release
+
+### Run locally
+
+From the combined checkout, open `index.html` directly or run the following PowerShell command for a consistent browser origin. Open [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. There is no package install, bundler or database required to play.
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
 
 ### Calibration checks
 
-- [checks.cjs](checks.cjs) checks all seven race courses, gate geometry, a clean steering run, five splits, strict and timed misses, speed caps and natural launches. The slalom test must clear every gate in full tuck with average course speed above 54 km/h and peak above 70 km/h. The separate centerline probe checks downhill reaches 170 km/h and has at least two lifts. It is a terrain probe, not a human race time.
-- [jump-checks.cjs](jump-checks.cjs) covers 324 landing combinations, matched weather, reaction priorities, takeoff timing, drag and scoring. The baseline Intermediate calm test uses profile 1, full tuck, a tap at the 0.18 s threshold and a second tap after 0.1 s airborne. Neutral produces about 92.6 km/h at takeoff, 4.42 s airborne and 124.5 m. With inward trim it reaches 143.5 m. These numbers describe a repeatable game simulation.
+Run the checks for the module being changed. Node runs the simulation checks without a browser. The launcher, cameras, visible geometry, remapping, haptics and physical controllers also need browser testing.
+
+| Working directory | Command | Main coverage |
+|---|---|---|
+| Combined root | `node checks.cjs` | Racing courses, gates, natural air, timing and misses |
+| Combined root | `node jump-checks.cjs` | Jump timing, shared weather, landing, points and reactions |
+| Combined root | `node slide-checks.cjs` | Both tracks, bank motion, sports and timed runs |
+| Combined root | `node biathlon-checks.cjs` | Pacing, shooting, final lap, both penalties and splits |
+| Combined root | `node lake-checks.cjs` | Figure moves, puck, shores, goal line, locking and saves |
+| Combined root | `node free-ski/checks.cjs` | Both mountains, launches, trick lockout, ice and tunnel |
+| Combined root | `node speed-skating/speed-checks.cjs` | V2 module checks |
+| Combined root | `node wingsuit/checks.cjs` | Both areas, formation, roll directions, deployment and flare |
+
+- `checks.cjs` checks all seven race courses, gate geometry, a clean steering run, five splits, strict and timed misses, speed caps and natural launches. The slalom test must clear every gate in full tuck with average course speed above 54 km/h and peak above 70 km/h. The separate centerline probe checks downhill reaches 170 km/h and has at least two lifts. It is a terrain probe, not a human race time.
+- `jump-checks.cjs` covers 324 landing combinations, matched weather, reaction priorities, takeoff timing, drag and scoring. The baseline Intermediate calm test uses profile 1, full tuck, a tap at the 0.18 s threshold and a second tap after 0.1 s airborne. Neutral produces about 92.6 km/h at takeoff, 4.42 s airborne and 124.5 m. With inward trim it reaches 143.5 m. These numbers describe a repeatable game simulation.
 - Pine Hollow has no equivalent automated suite. Walk a loop, dig and replace a scoop, make a snowman, dent it with a large ball, then hit it on skis and compare a sled impact. Follow a sled track twice and watch it refill at 10×. Check catching while facing the camera. Ski from the summit into the meadow, check the course lock and both tree settings, then test the Yeti's slow-down and tuck exits on separate runs.
 
 ### Before sharing a change
 
-1. Review `git status --short` and the diff. Run the Node checks from the combined root. Check that the standalone copy you are editing and the file the launcher actually loads agree.
-2. Run all six jumps with two identical controllers. Check that the waiting pad cannot launch, tuck or steer. Verify a shared pad works and that a short press of #9 does nothing. Open each card by mouse, arrows and controller. Confirm A opens Jumping without launching off the beam. Use each game's return link. Test a narrow layout, split-screen night racing, controller reconnection, a held jump trigger, a missed landing and a full six-jump match. Check for missing assets and browser console errors.
-3. When publishing is requested, commit only the intended files and push to `main`. A successful push and a successful Pages deployment are separate events. Check the [deployment runs](https://github.com/leiser1234/SnowWorld/actions), then hard-refresh the [public launcher](https://leiser1234.github.io/SnowWorld/). Keep development snapshots, unrelated local files and private machine details out of the public site.
-4. When a rule changes, update its section, help text and corresponding test together. Preserve the rationale for changes to gates, snow, controls, weather fairness and scoring. If physics changes intentionally alter a baseline, record both the old and new measurements and the exact input sequence.
+1. Start with `git status --short` and inspect the diff. Preserve unrelated work. Confirm the file you edited is the one the selected page loads. Update the help, tests and this guide when rules or mappings change.
+2. Open the affected card from the launcher. Check the logo return path, fonts, images and script loading under the project subpath. For shared code, test each dependent page. A missing `../` can break only the nested games.
+3. Test keyboard, one pad, and two identical pads where supported. Try holding A across a page or turn change, briefly tapping +, holding + deliberately, and reconnecting a pad. Verify both players and camera regions. A successful browser vibration request cannot confirm that a physical motor moved.
+4. For a physics adjustment, record the event, input sequence, settings, wind or terrain profile and the old and new measurements. Change the affected record version if times cease to be comparable. Preserve older records.
+5. When publication is requested, commit only the intended files. A push to `main` and a successful Pages deployment are separate events. Review [deployment runs](https://github.com/leiser1234/SnowWorld/actions), then hard-refresh the [public launcher](https://leiser1234.github.io/SnowWorld/). Keep private paths, backups and development snapshots outside the site.

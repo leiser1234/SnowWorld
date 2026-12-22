@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowWorld · Wingsuit</title>
+<link rel="stylesheet" href="flight.css">
+</head>
+<body class="menu">
+<canvas id="snow" aria-label="Flight over the Alps to Zermatt"></canvas>
+<header>
+ <a id="home" href="../index.html" aria-label="All SnowWorld games"><svg viewBox="0 0 82 49"><path fill="#56f6db" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-6 8-8-6Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg>SnowWorld <span>Wingsuit</span></a>
+ <div class="nav"><span id="pads"></span><button id="help">Controls <kbd>Esc</kbd></button></div>
+</header>
+<main id="menu">
+ <div class="kicker"><i></i> Zermatt Valley &nbsp; / &nbsp; Wingsuit</div>
+ <h1 id="mountain">Devil’s<br><em>Cathedral</em></h1>
+ <p id="brief"></p>
+ <div class="choices">
+  <button id="area"><small>Mountain</small><b></b></button>
+  <button id="players"><small>Pilots</small><b></b></button>
+  <button id="mode"><small>Flight</small><b></b></button>
+  <button id="start"><small>Start</small><b></b></button>
+ </div>
+ <button id="launch" class="primary"><svg viewBox="0 0 24 24"><path fill="currentColor" d="m3 3 19 9-19 9 3-8 10-1-10-1Z"/></svg><span>Start flight</span><kbd>Enter</kbd></button>
+ <div id="best"></div>
+</main>
+<div id="views" hidden></div>
+<div id="count" hidden></div>
+<div id="replay" hidden>Replay <button id="angle">Camera</button><button id="endReplay">Exit</button></div>
+<dialog id="dialog">
+ <div class="kicker">SnowWorld &nbsp; / &nbsp; Wingsuit</div>
+ <h2 id="title">Controls</h2>
+ <section id="instructions">
+ <p>Fly together from the same cliff. Press a button on each controller in order. With one controller, the other pilot can use the keyboard.</p>
+ <table><thead><tr><th>Flight</th><th>VOYEE</th><th>Red</th><th>Blue</th></tr></thead><tbody>
+ <tr><td>Jump from summit</td><td>A</td><td>Enter</td><td>Enter</td></tr>
+ <tr><td>Bank left / right</td><td>Left stick</td><td>A / D</td><td>J / L</td></tr>
+ <tr><td>Dive / pull up</td><td>Stick ↑ / ↓</td><td>W / S</td><td>↑ / ↓</td></tr>
+ <tr><td>Spread / tuck</td><td>ZL / ZR</td><td>Q / E</td><td>U / O</td></tr>
+ <tr><td>Hard turn</td><td>L / R</td><td>Z / C</td><td>K / ;</td></tr>
+ <tr><td>Roll left / right</td><td>D-pad ← / →</td><td>← / →</td><td>N / M</td></tr>
+ <tr><td>Look around</td><td>Right stick</td><td>F / H</td><td>1 / 3 *</td></tr>
+ <tr><td>Open parachute</td><td>B</td><td>Space</td><td>Enter</td></tr>
+ </tbody></table>
+ <p>Follow the valley toward the striped landing circle. Tuck to gain speed or spread your arms to slow down. A dive builds speed. Pull back to slow your descent. Press B when the orange prompt appears. The orange rings guide your line in Gate Run.</p>
+ <h3>Under canopy</h3>
+ <p>Steer gently with the left stick. Pull the left or right brake for a tighter turn. A steep turn costs altitude. Push halfway forward to stretch your glide, fully forward to dive, or pull back to land shorter. The white ground marker estimates where your current glide will end.</p>
+ <table><tbody>
+ <tr><td>Left / right brake</td><td>ZL / ZR</td><td>Q / E</td><td>U / O</td></tr>
+ <tr><td>Flare</td><td>A or both triggers</td><td>Shift</td><td>Right Ctrl</td></tr>
+ </tbody></table>
+ <p>Level your canopy, then flare when the green prompt appears. Holding too early uses up your lift. Release the brakes to recover it. Try Canopy School for a short practice run.</p>
+ <p>Hold + or T to restart together. X or Esc pauses. In replays use Y or V to switch cameras. * Blue uses the number pad.</p>
+ <label><input id="rumble" type="checkbox" checked> Rumble on deployment</label>
+ <label><input id="audio" type="checkbox" checked> Wind and fabric sounds</label>
+ </section>
+ <div id="scores"></div>
+ <div class="actions">
+ <button id="resume" class="primary">Back</button>
+ <button id="again">Retry</button><button id="watch">Replay</button><button id="quit">Menu</button>
+ </div>
+</dialog>
+<script src="../three.min.js"></script>
+<script src="../snow-remote.js"></script>
+<script src="flight.js"></script>
+<script src="world.js"></script>
+<script src="village.js"></script>
+<script src="ridge.js"></script>
+<script src="pilot.js"></script>
+<script src="game.js"></script>
+</body></html>

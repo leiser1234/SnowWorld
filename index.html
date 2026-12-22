@@ -19,14 +19,13 @@ main{width:min(94%,1280px);padding:36px 0;text-align:center}
 h1{display:flex;gap:.17em;align-items:center;justify-content:center;font:italic 1000 clamp(46px,6vw,82px)/1 Nunito,Arial;letter-spacing:-.06em;margin:0;text-shadow:0 4px 0 #0c3751}
 h1 svg{width:1.11em}
 header p{color:#cbf6ff;letter-spacing:.23em;text-transform:uppercase;font-size:13px;margin:18px 0 30px}
-section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
 section a{--accent:#007978;position:relative;text-decoration:none;display:flex;flex-direction:column;overflow:hidden;text-align:left;background:#fcfeff;color:#0c314d;border:4px solid white;border-radius:26px;box-shadow:0 14px 38px #00264042;transition:transform .18s}
 a:nth-child(2){--accent:#d64520}
 a:nth-child(3){--accent:#1966c2}
 a:nth-child(4){--accent:#ae2451}
 @media(min-width:731px) and (max-width:1030px){
- section{grid-template-columns:repeat(2,minmax(0,1fr));max-width:800px;margin:auto}
- section img{aspect-ratio:2.1;object-position:50% 65%}
+ section{margin:auto}
 }
 @media(min-width:1031px){
  .desc h2{font-size:clamp(18px,1.55vw,23px)}
@@ -65,19 +64,40 @@ footer b{color:#8ef0ec}
  footer{line-height:1.5}
 }
 a:nth-child(5){--accent:#6542a4}
-@media(min-width:731px) and (max-width:1030px){
- section img{aspect-ratio:2.45}
-}
 @media(min-width:1031px) and (max-width:1260px){
  section .desc{padding:12px 8px}.desc p{font-size:13px}
 }
 a:nth-child(6){--accent:#007595}
 a:nth-child(7){--accent:#146b95}
 a:nth-child(8){--accent:#ad4e10}
+a:nth-child(9){--accent:#6845ad}
 footer a{color:#8ef0ec;text-underline-offset:3px}
 footer a:focus-visible{outline:2px solid #ffe05a;outline-offset:3px}
-@media(min-width:1031px){section img{aspect-ratio:1.8}main{padding:20px 0}h1{font-size:56px}header p{margin:10px 0 22px}footer{margin-top:22px}}
-@media(min-width:1031px) and (max-height:767px){main{max-width:1200px}section img{aspect-ratio:2.08}section .desc{padding:10px}h1{font-size:44px}}
+@media(min-width:731px){
+ main{width:min(93%,1180px);padding:18px 0}
+ h1{font-size:clamp(40px,6vh,60px)}
+ header p{margin:8px 0 18px}
+ section{gap:clamp(14px,2vh,22px);max-width:none}
+ section a{border-radius:20px;border-width:3px}
+ section img{height:clamp(106px,calc((100svh - 425px)/3),188px);aspect-ratio:auto;object-position:50% 52%;border-radius:17px 17px 0 0}
+ section a:nth-child(1) img{object-position:center 32%}
+ section a:nth-child(3) img{object-position:center 28%}
+ section a:nth-child(6) img{object-position:center 31%}
+ section a:nth-child(7) img{object-position:center 41%}
+ section .desc{padding:11px 14px;gap:6px;flex:1}
+ section .desc>div{align-self:center}
+ .desc h2{font-size:clamp(18px,1.75vw,23px);margin-bottom:3px}
+ .desc p{font-size:clamp(13px,1.13vw,15px)}
+ .desc .open{width:32px}
+ .open svg{width:19px}
+ .badge{top:9px;left:9px;font-size:12px;padding:5px 9px}
+ footer{margin-top:18px}
+}
+@media(min-width:731px) and (max-height:800px){
+ main{padding:12px 0}header p{margin:6px 0 16px}
+ section .desc{padding:8px 12px}.desc h2{font-size:19px}.desc p{font-size:13px}
+ footer{margin-top:15px;padding:7px 18px}
+}
 </style>
 </head>
 <body>
@@ -129,9 +149,14 @@ footer a:focus-visible{outline:2px solid #ffe05a;outline-offset:3px}
 <div class="desc"><div><h2>Free Skating</h2><p>Try figure skating or pond hockey.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
 </a>
 <a href="speed-skating/index.html">
-<img src="speed-skating.jpg" alt="Two skaters racing on the outdoor oval">
+<img src="speed-skating.jpg" alt="Speed skating on the outdoor 400 m oval">
 <span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Speed Skating</h2><p>Race the short track or alpine oval.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<div class="desc"><div><h2>Speed Skating</h2><p>Race up to six laps on the oval.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+</a>
+<a href="wingsuit/index.html">
+<img src="wingsuit.jpg" alt="A red wingsuit flying above the snowy crest of Eagle’s Spine">
+<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
+<div class="desc"><div><h2>Wingsuit</h2><p>Fly the ridge and land in Zermatt.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
 </a>
 </section>
 <footer><b>Keyboard or controller</b><span>Arrows to choose &nbsp; · &nbsp; Enter or A to play</span> <a href="remote.html">Controller test</a></footer>
