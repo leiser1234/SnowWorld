@@ -3,204 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b3455">
-<title>SnowWorld · Choose a game</title>
-<link rel="preload" href="Nunito.ttf" as="font" type="font/ttf" crossorigin>
+<meta name="theme-color" content="#071c36">
+<link rel="icon" href="data:,">
+<title>SnowWorld · Winter games</title>
+<link rel="preload" href="freestyle/freestyle.jpg" as="image">
 <style>
-@font-face{font-family:Nunito;src:url(Nunito.ttf)}
+@font-face{font-family:Nunito;src:url(Nunito.ttf);font-display:swap}
+:root{--sky:#88e1ff;--gold:#ffda55;--navy:#061a33;--gap:clamp(12px,1.32vw,23px);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;color:white;font:800 16px Nunito,Arial,sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:linear-gradient(170deg,#092949 2%,#195a82 47%,#91cee2 89%);isolation:isolate}
-.land,#snow{z-index:-1;position:fixed;bottom:0;left:0;width:100%;height:55%;pointer-events:none}
-#snow{height:100%;overflow:hidden}
-#snow i{position:absolute;top:-10px;background:white;border-radius:50%;animation:drift linear infinite}
-@keyframes drift{to{transform:translate(5vw,105vh)}}
-@media(prefers-reduced-motion:reduce){#snow i{animation-play-state:paused}}
-main{width:min(94%,1280px);padding:36px 0;text-align:center}
-h1{display:flex;gap:.17em;align-items:center;justify-content:center;font:italic 1000 clamp(46px,6vw,82px)/1 Nunito,Arial;letter-spacing:-.06em;margin:0;text-shadow:0 4px 0 #0c3751}
-h1 svg{width:1.11em}
-header p{color:#cbf6ff;letter-spacing:.23em;text-transform:uppercase;font-size:13px;margin:18px 0 30px}
-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
-section a{--accent:#007978;position:relative;text-decoration:none;display:flex;flex-direction:column;overflow:hidden;text-align:left;background:#fcfeff;color:#0c314d;border:4px solid white;border-radius:26px;box-shadow:0 14px 38px #00264042;transition:transform .18s}
-a:nth-child(2){--accent:#d64520}
-a:nth-child(3){--accent:#1966c2}
-a:nth-child(4){--accent:#ae2451}
-@media(min-width:731px) and (max-width:1030px){
- section{margin:auto}
+body{margin:0;background:var(--navy);color:#fff;font:800 16px/1.3 Nunito,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
+main{position:relative;width:min(90%,1540px);margin:auto;padding-bottom:3vh}
+.backdrop,.backdrop:after,.backdrop img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.backdrop{height:clamp(462px,67svh,840px);overflow:hidden;z-index:-1}
+.backdrop:after{content:"";background:linear-gradient(0deg,#061a33 0%,#061a33d9 12%,transparent 43%),linear-gradient(90deg,#061b36f5,#082846de 25%,#0a325646 57%,transparent 85%),linear-gradient(#02204344,transparent 34%)}
+.backdrop img{object-fit:cover;object-position:var(--focus,center)}
+header,.brand,.test,.row,.info,.play,.hint,.meta,.line,.tag{display:flex;align-items:center}
+header,.row,.line{justify-content:space-between}
+header{height:clamp(68px,10vh,104px)}
+.brand{font-size:clamp(24px,2.25vw,38px);letter-spacing:-.055em;font-weight:1000;font-style:italic}
+.brand svg{width:1.55em;margin-right:.31em}
+.test{background:#061b37c9;border:1px solid #e1f2ff56;padding:.58em 1em;border-radius:2em;font-size:14px;gap:.65em;backdrop-filter:blur(9px)}
+.test:hover{background:#153960}
+.test svg{width:1.5em}
+.spot{display:flex;align-items:center;min-height:clamp(272px,39svh,515px);padding:2vh 0 4vh}
+.info{align-items:flex-start;flex-direction:column;max-width:57%}
+.meta{gap:.78em;font-size:clamp(12px,1vw,16px);font-weight:900}
+.tag{gap:.46em;letter-spacing:.08em;padding:.33em .73em;border-radius:6px;background:var(--gold);color:#091e35;font-weight:1000;font-size:.87em}
+.tag[hidden]{display:none}
+.meta svg{width:1.4em;height:1.3em;margin-right:-.41em}
+.meta span:last-child{color:#e2f6ff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(42px,min(5.7vw,9.3vh),94px);line-height:1.02;letter-spacing:-.055em;font-weight:1000;margin:.14em 0 .16em;text-shadow:0 4px 25px #02182e42}
+.info p{font-weight:700;color:#e5f4ff;font-size:clamp(15px,1.4vw,22px);max-width:36em;text-wrap:balance}
+.play{padding:.73em 1.72em;gap:.75em;margin-top:clamp(16px,2.9vh,32px);color:#051c39;background:var(--gold);border-radius:12px;font-size:clamp(16px,1.32vw,22px);font-weight:1000;box-shadow:0 3px #d29a20,0 8px 18px #06182e3b;transition:transform .15s}
+.play svg{width:.86em;height:.86em}
+.play:hover{transform:translateY(-2px);background:#ffe482}
+.row{margin:0 0 clamp(12px,1.8vh,24px);align-items:baseline;gap:12px}
+h2{letter-spacing:-.04em;font-size:clamp(22px,1.84vw,30px);font-weight:950}
+.hint{font-size:14px;gap:.55em;color:#ccdef2}
+kbd{font:900 13px Nunito,Arial,sans-serif;color:white;background:#204260;padding:.2em .55em;border:1px solid #54728c;border-radius:6px}
+.hint i{margin-right:.6em}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.game{position:relative;isolation:isolate;display:flex;align-items:flex-end;scroll-margin-block:12px;border-radius:15px;background:#143553;height:clamp(114px,min(11.7vw,19svh),213px);box-shadow:inset 0 0 0 1px #ecfaff4d,0 7px 15px #04162c60;transition:transform .16s}
+.game img,.game:before{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;z-index:-2}
+.game:before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 30%,#02132e30 51%,#031630f0 100%);box-shadow:inset 0 0 0 1px #f1faff52}
+.game[data-id="freestyle"] img{object-position:90% center}
+.game .line{width:100%;padding:12px 6.5%;font-size:clamp(15px,1.4vw,23px);line-height:1.1;font-weight:1000;letter-spacing:-.03em;text-shadow:0 1px 6px #041629}
+.line svg{width:.71em;height:.71em;opacity:0;color:var(--gold)}
+.game.chosen,.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.game.chosen .line svg{opacity:1}
+.game:hover{transform:translateY(-3px)}
+.count{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:950;position:absolute;top:9px;left:10px;padding:.27em .61em;border-radius:16px;background:#041932cf}
+.count svg{width:1.32em;height:1.2em}
+@media(max-width:1050px) and (min-width:861px){main{width:94%}.game .line{font-size:15px;padding:10px 5%}}
+@media(max-width:860px){
+  section{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .game{height:auto;aspect-ratio:1.65}
+  .game .line{font-size:clamp(16px,2.5vw,20px)}
+  .backdrop{height:468px}
+  .backdrop img{object-position:69% center}
+  .spot{min-height:276px;padding:26px 0}
+  .info{max-width:62%}
+  .hint{font-size:12px}
+  .row{margin-top:15px}
+  header{height:70px}
 }
-@media(min-width:1031px){
- .desc h2{font-size:clamp(18px,1.55vw,23px)}
- .desc .open{width:clamp(30px,2.8vw,38px)}
- section .desc{padding:14px 12px;gap:5px}
- section .desc>div{align-self:flex-start}
+@media(max-width:620px){
+  main{width:90%}
+  header{height:62px}
+  .test{font-size:12px;gap:6px;padding:.53em .8em}
+  .brand{font-size:22px}
+  .backdrop{height:400px}
+  .backdrop img{height:81%;object-position:var(--mobile,center) 40%}
+  .backdrop:after{background:linear-gradient(0deg,#061a33 19%,#061a33dd 29%,transparent 70%),linear-gradient(90deg,#061b36ab,transparent 77%)}
+  .spot{min-height:318px;align-items:flex-end;padding-bottom:12px}
+  .info{max-width:100%}
+  h1{font-size:clamp(32px,8.7vw,45px)}
+  .info p{font-size:15px;max-width:28em}
+  .meta{font-size:13px;text-shadow:0 1px 4px #041729}.tag{text-shadow:none}
+  .play{margin-top:14px;padding:.58em 1.37em}
+  section{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 13px}
+  .game{aspect-ratio:1.42;border-radius:12px}
+  .game .line{font-size:clamp(13px,3.6vw,17px);padding:11px 6%}
+  .hint{display:none}
+  .count{top:7px;left:7px;font-size:11px}
 }
-a:focus-visible,a.chosen{outline:5px solid #ffe05a;outline-offset:5px}
-a:hover{transform:translateY(-5px)}
-img{display:block;width:100%;aspect-ratio:1050/690;object-fit:cover;border-radius:22px 22px 0 0}
-.badge{display:flex;align-items:center;gap:7px;position:absolute;top:15px;left:15px;padding:6px 12px;border-radius:18px;background:#062539de;color:white;font-size:13px}
-.badge svg{width:17px;height:17px;fill:currentColor}
-.desc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px clamp(13px,1.5vw,20px);flex:1}
-h2{margin:0 0 5px;font-size:clamp(21px,2.17vw,30px);font-weight:1000;letter-spacing:-.046em;line-height:1.05}
-.desc p{margin:0;color:#547184;font-size:15px}
-.open{flex:none;display:grid;place-items:center;color:white;background:var(--accent);width:clamp(38px,3.9vw,50px);aspect-ratio:1;border-radius:50%}
-.open svg{width:25px;fill:currentColor}
-footer{display:inline-flex;margin:32px auto 0;background:#0c3553df;border-radius:30px;padding:10px 21px;gap:14px;font-size:14px}
-footer b{color:#8ef0ec}
-@media(max-width:730px){main{width:min(91%,440px)}section{grid-template-columns:1fr;gap:24px}.desc{padding:15px}.open{width:43px}footer{font-size:12px;margin-top:22px;display:block}footer b{display:block}}
-@media(min-width:731px) and (max-height:740px){main{width:min(93%,1140px);padding:24px 0}h1{font-size:54px}header p{margin:12px 0 22px}.desc{padding:16px}footer{margin-top:20px}}
-@media(min-width:731px) and (max-width:1030px){.desc{padding:14px 12px;gap:5px}.desc p{font-size:14px}.open{width:34px}h2{font-size:clamp(17px,2vw,21px)}.badge{left:9px;top:9px;padding:5px 9px}}
-@media(max-width:730px){
- main{width:min(93%,510px);padding:24px 0}
- h1{font-size:clamp(39px,10vw,52px)}
- header p{font-size:11px;margin:14px 0 22px}
- section{gap:18px}
- section a{flex-direction:row;border-radius:19px;border-width:3px;min-height:126px}
- img{width:36%;aspect-ratio:auto;position:absolute;left:0;top:0;height:100%;border-radius:16px 0 0 16px}
- .badge{top:auto;bottom:7px;left:6px;font-size:11px;padding:4px 7px;gap:5px}
- .badge svg{width:14px;height:14px}
- .desc{margin-left:36%;padding:14px 11px;gap:6px}
- h2{font-size:clamp(18px,5vw,24px);line-height:1.06}
- .desc p{font-size:13px;line-height:1.3}
- .open{width:32px}.open svg{width:17px}
- footer{line-height:1.5}
-}
-a:nth-child(5){--accent:#6542a4}
-@media(min-width:1031px) and (max-width:1260px){
- section .desc{padding:12px 8px}.desc p{font-size:13px}
-}
-a:nth-child(6){--accent:#007595}
-a:nth-child(7){--accent:#146b95}
-a:nth-child(8){--accent:#ad4e10}
-a:nth-child(9){--accent:#6845ad}
-footer a{color:#8ef0ec;text-underline-offset:3px}
-footer a:focus-visible{outline:2px solid #ffe05a;outline-offset:3px}
-@media(min-width:731px){
- main{width:min(93%,1180px);padding:18px 0}
- h1{font-size:clamp(40px,6vh,60px)}
- header p{margin:8px 0 18px}
- section{gap:clamp(14px,2vh,22px);max-width:none}
- section a{border-radius:20px;border-width:3px}
- section img{height:clamp(106px,calc((100svh - 425px)/3),188px);aspect-ratio:auto;object-position:50% 52%;border-radius:17px 17px 0 0}
- section a:nth-child(1) img{object-position:center 32%}
- section a:nth-child(3) img{object-position:center 28%}
- section a:nth-child(6) img{object-position:center 31%}
- section a:nth-child(7) img{object-position:center 41%}
- section .desc{padding:11px 14px;gap:6px;flex:1}
- section .desc>div{align-self:center}
- .desc h2{font-size:clamp(18px,1.75vw,23px);margin-bottom:3px}
- .desc p{font-size:clamp(13px,1.13vw,15px)}
- .desc .open{width:32px}
- .open svg{width:19px}
- .badge{top:9px;left:9px;font-size:12px;padding:5px 9px}
- footer{margin-top:18px}
-}
-@media(min-width:731px) and (max-height:800px){
- main{padding:12px 0}header p{margin:6px 0 16px}
- section .desc{padding:8px 12px}.desc h2{font-size:19px}.desc p{font-size:13px}
- footer{margin-top:15px;padding:7px 18px}
-}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<svg class="land" viewBox="0 0 1500 500" preserveAspectRatio="none" aria-hidden="true">
-<path fill="#b6deef" d="M0 170 128 55 248 204 418 0 600 240 760 135 890 219 1107 12 1299 201 1418 88 1500 158V500H0Z"/>
-<path fill="#7eb0cc" d="M128 55 85 188 0 260 0 170ZM418 0 360 230 188 278ZM1107 12 1059 207 855 281ZM1418 88 1386 204 1212 282Z"/>
-<path fill="#d6ecf5" d="M0 321Q274 200 733 333T1500 273V500H0Z"/>
-<path fill="#eef9ff" d="M0 350Q390 470 862 349T1500 376V500H0Z"/>
-<g id="woods" fill="#386984"></g>
-</svg>
-<div id="snow" aria-hidden="true"></div>
+<svg width="0" height="0" style="display:none" aria-hidden="true"><defs>
+<symbol id="solo" viewBox="0 0 24 20"><circle cx="12" cy="5" r="4"/><path d="M4 19a8 8 0 0 1 16 0z"/></symbol>
+<symbol id="duo" viewBox="0 0 24 20"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></symbol>
+<symbol id="go" viewBox="0 0 20 20"><path d="M3 1v18L19 10Z"/></symbol>
+</defs></svg>
+<div class="backdrop" aria-hidden="true"><img id="cover" src="freestyle/freestyle.jpg" style="--focus:70% 36%;--mobile:82%" alt=""></div>
 <main>
-<header><h1><svg viewBox="0 0 82 49" aria-hidden="true"><path fill="#52eddb" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg>SnowWorld</h1>
-<p>Choose your game</p></header>
-<section aria-label="Games">
-<a href="play.html">
-<img src="meadow.jpg" alt="A snowball and a freshly built snowman outside a cabin">
-<span class="badge"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="4"/><path d="M2 18a8 7 0 0 1 16 0z"/></svg>1 player</span>
-<div class="desc"><div><h2>SnowWorld</h2><p>Throw snowballs, build, sled and ski.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<header>
+<div class="brand"><svg viewBox="0 0 82 49" aria-hidden="true"><path fill="#52eddb" d="M0 44 32 2l15 21 9-12 26 33H67L56 28 44 44H29l11-14-8-11-18 25Z"/><path fill="#fff" d="m32 2 15 21-7 7-8-11-6 8-9-5zM56 11l15 19-10 3-5-5-6 8-8-6Z"/></svg>SnowWorld</div>
+<a class="test" href="remote.html"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M10 3h12c4 0 6 3 8 13 1 6-4 6-9-1H11c-5 7-10 7-9 1C4 6 6 3 10 3ZM7 9h6m-3-3v6m12-2h1m2-3h1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Controller test</a>
+</header>
+<div class="spot">
+<div class="info">
+<div class="meta"><span class="tag">NEW</span><svg aria-hidden="true"><use href="#duo"/></svg><span id="players">1–2 players</span></div>
+<h1>Freestyle Skiing</h1>
+<p id="about">Practice tricks or race side by side on the dual moguls course.</p>
+<a href="freestyle/index.html" class="play"><svg aria-hidden="true"><use href="#go"/></svg>Play game</a>
+</div>
+</div>
+<div class="row"><h2>All games</h2><div class="hint"><kbd>← ↑ ↓ →</kbd> Choose<i></i><kbd>Enter</kbd> or <kbd>A</kbd> Play</div></div>
+<section aria-label="All games">
+<a class="game" href="freestyle/index.html" data-id="freestyle" data-info="Practice tricks or race side by side on the dual moguls course." data-y="36" data-x="82" data-people="1–2 players" aria-label="Freestyle Skiing, 1–2 players">
+  <img src="freestyle/freestyle.jpg" alt="" style="object-position:82% 36%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Freestyle Skiing<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="racing.html">
-<img src="race.jpg" alt="A skier carving through red slalom gates">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Ski Racing</h2><p>Race seven courses, day or night.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="play.html" data-id="play" data-info="Build a snowman, throw snowballs, sled and ski in the valley." data-y="19" data-x="50" data-people="1 player" aria-label="Pine Hollow, 1 player">
+  <img src="meadow.jpg" alt="" style="object-position:50% 19%">
+  <span class="count"><svg aria-hidden="true"><use href="#solo"/></svg>1</span>
+  <span class="line">Pine Hollow<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="jumping.html">
-<img src="jump.jpg" alt="A ski jumper flying above the K120 landing hill and grandstands">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Ski Jumping</h2><p>Take turns on the K120 hill.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="racing.html" data-id="racing" data-info="Race seven slalom and downhill courses by day or night." data-y="48" data-x="50" data-people="1–2 players" aria-label="Ski Racing, 1–2 players">
+  <img src="race.jpg" alt="" style="object-position:50% 48%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Ski Racing<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="free-ski/index.html">
-<img src="free-ski.jpg" alt="A skier jumping over the village at Falcon Ridge">
-<span class="badge"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="4"/><path d="M2 18a8 7 0 0 1 16 0z"/></svg>1 player</span>
-<div class="desc"><div><h2>Free Ski</h2><p>Land tricks on two mountains.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="jumping.html" data-id="jumping" data-info="Take flight on the K120 hill and stick a telemark landing." data-y="32" data-x="50" data-people="1–2 players" aria-label="Ski Jumping, 1–2 players">
+  <img src="jump.jpg" alt="" style="object-position:50% 32%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Ski Jumping<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="sliding.html">
-<img src="slide.jpg" alt="A bobsled approaching the Wedge underpass at Whistler">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Sliding</h2><p>Race bobsled, luge or skeleton.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="free-ski/index.html" data-id="ski" data-info="Find hidden trails and launch huge tricks on two mountains." data-y="51" data-x="50" data-people="1 player" aria-label="Free Ski, 1 player">
+  <img src="free-ski.jpg" alt="" style="object-position:50% 51%">
+  <span class="count"><svg aria-hidden="true"><use href="#solo"/></svg>1</span>
+  <span class="line">Free Ski<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="biathlon.html">
-<img src="biathlon.jpg" alt="A biathlete shouldering a rifle at the range">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Biathlon</h2><p>Ski and shoot solo or head to head.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="sliding.html" data-id="sliding" data-info="Take on the ice track in bobsled, luge or skeleton." data-y="51" data-x="50" data-people="1–2 players" aria-label="Sliding, 1–2 players">
+  <img src="slide.jpg" alt="" style="object-position:50% 51%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Sliding<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="skating.html">
-<img src="skating.jpg" alt="Free skating on Pine Run lake">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Free Skating</h2><p>Try figure skating or pond hockey.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="biathlon.html" data-id="biathlon" data-info="Pace your laps, steady your aim and clear the targets." data-y="35" data-x="50" data-people="1–2 players" aria-label="Biathlon, 1–2 players">
+  <img src="biathlon.jpg" alt="" style="object-position:50% 35%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Biathlon<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="speed-skating/index.html">
-<img src="speed-skating.jpg" alt="Speed skating on the outdoor 400 m oval">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Speed Skating</h2><p>Race up to six laps on the oval.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="skating.html" data-id="skating" data-info="Try figure skating or play pond hockey on Pine Run lake." data-y="45" data-x="50" data-people="1–2 players" aria-label="Free Skating, 1–2 players">
+  <img src="skating.jpg" alt="" style="object-position:50% 45%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Free Skating<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
-<a href="wingsuit/index.html">
-<img src="wingsuit.jpg" alt="A red wingsuit flying above the snowy crest of Eagle’s Spine">
-<span class="badge"><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="17" cy="7" r="3.5"/><path d="M0 18a8 7 0 0 1 16 0zm17 0a10 10 0 0 0-3-6 7 6 0 0 1 10 6z"/></svg>1–2 players</span>
-<div class="desc"><div><h2>Wingsuit</h2><p>Fly the ridge and land in Zermatt.</p></div><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></span></div>
+<a class="game" href="speed-skating/index.html" data-id="speed" data-info="Sprint around the 400 m oval solo or against rivals." data-y="55" data-x="50" data-people="1–2 players" aria-label="Speed Skating, 1–2 players">
+  <img src="speed-skating.jpg" alt="" style="object-position:50% 55%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Speed Skating<svg aria-hidden="true"><use href="#go"/></svg></span>
+</a>
+<a class="game" href="wingsuit/index.html" data-id="wingsuit" data-info="Fly the ridgeline and steer your parachute into Zermatt." data-y="55" data-x="50" data-people="1–2 players" aria-label="Wingsuit, 1–2 players">
+  <img src="wingsuit.jpg" alt="" style="object-position:50% 55%">
+  <span class="count"><svg aria-hidden="true"><use href="#duo"/></svg>1–2</span>
+  <span class="line">Wingsuit<svg aria-hidden="true"><use href="#go"/></svg></span>
 </a>
 </section>
-<footer><b>Keyboard or controller</b><span>Arrows to choose &nbsp; · &nbsp; Enter or A to play</span> <a href="remote.html">Controller test</a></footer>
 </main>
 <script>
-const cards=[...document.querySelectorAll('section a')];
-let selected=0,held=true;
-const columns=()=>getComputedStyle(document.querySelector('section')).gridTemplateColumns.split(' ').length;
-function move(step){
- selected=(selected+step+cards.length)%cards.length;
- cards[selected].focus();
- cards.forEach((el,i)=>el.classList.toggle('chosen',i===selected));
+const cards=[...document.querySelectorAll('.game')],play=document.querySelector('.play'),cover=document.querySelector('#cover');
+let selected=-1,held=true;
+function choose(i){
+  if(selected===i)return;
+  cards[selected]?.classList.remove('chosen');
+  selected=i;
+  const card=cards[i],data=card.dataset,title=card.querySelector('.line').textContent.trim();
+  card.classList.add('chosen');
+  document.querySelector('h1').textContent=title;
+  document.querySelector('#about').textContent=data.info;
+  document.querySelector('.tag').hidden=i!==0;
+  document.querySelector('#players').textContent=data.people;
+  document.querySelector('.meta use').setAttribute('href',card.querySelector('.count use').getAttribute('href'));
+  play.href=card.getAttribute('href');
+  play.setAttribute('aria-label','Play '+title);
+  cover.style.setProperty('--focus','center '+data.y+'%');
+  cover.style.setProperty('--mobile',data.x+'%');
+  cover.src=card.querySelector('img').getAttribute('src');
 }
-cards.forEach((el,i)=>el.addEventListener('focus',()=>{selected=i;cards.forEach(a=>a.classList.remove('chosen'))}));
+function remember(){try{sessionStorage.setItem('snowworld.last',cards[selected].dataset.id)}catch{}}
+play.addEventListener('click',remember);
+cards.forEach((card,i)=>{
+  card.addEventListener('focus',()=>choose(i));
+  card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')choose(i)});
+  card.addEventListener('click',()=>{choose(i);remember()});
+});
+let recent;
+try{recent=sessionStorage.getItem('snowworld.last')}catch{}
+choose(Math.max(0,cards.findIndex(a=>a.dataset.id===recent)));
+function move(dx,dy){
+  const n=cards.length,cols=getComputedStyle(document.querySelector('section')).gridTemplateColumns.split(' ').length;
+  let i=selected+dx+dy*cols;
+  if(dy&&i>=n)i=selected%cols;
+  if(dy&&i<0)i=selected+cols*Math.floor((n-1-selected)/cols);
+  i=(i+n)%n;
+  choose(i);cards[i].focus({preventScroll:true});cards[i].scrollIntoView({block:'nearest'});
+}
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.key.startsWith('Arrow')){e.preventDefault();move({ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns(),ArrowDown:columns()}[e.key])}
- else if(e.key==='Enter'&&!e.target.closest('footer a')){e.preventDefault();if(!e.repeat)cards[selected].click()}
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(Object.hasOwn(directions,e.key)){e.preventDefault();move(...directions[e.key])}
+  else if(e.key==='Enter'&&!e.target.closest('.test')){e.preventDefault();if(!e.repeat)cards[selected].click()}
 });
 function poll(){
- const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
- const down=i=>pads.some(p=>p.buttons[i]?.pressed);
- const left=down(14)||pads.some(p=>p.axes[0]<-.65);
- const right=down(15)||pads.some(p=>p.axes[0]>.65);
- const up=down(12)||pads.some(p=>p.axes[1]<-.65);
- const lower=down(13)||pads.some(p=>p.axes[1]>.65);
- if(!held){
-  if(left||right)move(right?1:-1);
-  else if(up||lower)move((up?-1:1)*columns());
-  else if(down(1))cards[selected].click();
- }
- held=left||right||up||lower||down(1);requestAnimationFrame(poll);
+  let pads=[];
+  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}
+  const button=i=>pads.some(p=>p.buttons[i]?.pressed);
+  const dx=button(14)||pads.some(p=>p.axes[0]<-.65)?-1:button(15)||pads.some(p=>p.axes[0]>.65)?1:0;
+  const dy=button(12)||pads.some(p=>p.axes[1]<-.65)?-1:button(13)||pads.some(p=>p.axes[1]>.65)?1:0;
+  if(!held){
+    if(dx||dy)move(dx,dx?0:dy);
+    else if(button(1))cards[selected].click();
+  }
+  held=!!(dx||dy||button(1));requestAnimationFrame(poll);
 }
 requestAnimationFrame(poll);
-for(let i=0;i<84;i++){
- const dot=document.createElement('i'),w=2+Math.random()*5;
- dot.style.cssText='width:'+w+'px;height:'+w+'px;left:'+Math.random()*100+'%;opacity:'+(Math.random()*.65+.24)+';animation-duration:'+(14+Math.random()*20)+'s;animation-delay:-'+Math.random()*30+'s';
- document.querySelector('#snow').append(dot);
-}
-for(let j=0;j<2;j++)for(let i=0;i<23;i++){
- const x=(j?1500:0)+(j?-1:1)*i*22;
- const y=366+Math.sin(i*.92+j)*18;
- const scale=.6+Math.abs(Math.cos(i*6.51+j))*.9;
- document.querySelector('#woods').insertAdjacentHTML('beforeend','<path transform="translate('+x+' '+y+')scale('+scale+')" d="M-2 9v-9h-22l13-23h-8l12-21h-6L0-74l13 30H7l12 21h-8L24 0H2v9z"/>');
-}
 </script>
-</body></html>
+</body>
+</html>

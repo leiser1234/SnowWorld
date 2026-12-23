@@ -2,7 +2,7 @@
 
 [Play SnowWorld](https://leiser1234.github.io/SnowWorld/) · [Test a controller](https://leiser1234.github.io/SnowWorld/remote.html) · [Repository](https://github.com/leiser1234/SnowWorld)
 
-This guide covers **nine launcher games**, including Wingsuit and Speed Skating V2. The public site can lag behind local development. The physics values below are game tuning parameters.
+This guide covers **ten launcher games**, including Freestyle Skiing. The public site can lag behind local development. The physics values below are game tuning parameters.
 
 **For players** — Choose a game below. Each chapter explains how to start, what changes the controls during play, and how the game judges a run. [Controller setup](#controller-setup) covers button numbers, remapping and the Torsten layout.
 
@@ -13,6 +13,7 @@ This guide covers **nine launcher games**, including Wingsuit and Speed Skating 
 | [Pine Hollow](#pine-hollow) | One player, five activities in a continuous playground | `play.html` |
 | [Ski Racing](#ski-racing) | Solo, simultaneous split screen or untimed practice | `racing.html` |
 | [Ski Jumping](#ski-jumping) | Solo or two alternating jumpers, three jumps each | `jumping.html` |
+| [Freestyle Skiing](#freestyle-skiing) | Practice, race the computer or compete side by side | `freestyle/index.html` |
 | [Free Ski](#free-ski) | Solo, two high-speed mountains and practice starts | `free-ski/index.html` |
 | [Sliding](#sliding) | Solo, two people on one bobsled, or alternating timed runs | `sliding.html` |
 | [Biathlon](#biathlon) | Solo or simultaneous split screen | `biathlon.html` |
@@ -46,6 +47,7 @@ Standalone folder names are relative to the software projects directory. The sit
 | `SnowWorld` | `world.js`, `build.js`, `ski.js`, `impacts.js`, `mountain.js`, `yeti.js` | `play.js`, `style.css`. Standalone `index.html` becomes `play.html`. |
 | `SnowWorldRacing` | `race.js`, `alpine.js`, `skier.js` | Root `game.js` and `checks.cjs` belong to Racing. Use `racing.html` and `racing.css`. |
 | `SnowWorldSkiing/SkiJumping` | `physics.js` → `jump-physics.js`, `arena.js` → `jump-arena.js` | `game.js` → `jump.js`, `checks.cjs` → `jump-checks.cjs`. Update the test import and use `jump.css`. |
+| `SnowWorldSkiing/Freestyle` | In `freestyle/`, use `moguls.js`, `mountain.js` and `athletes.js`. | `freestyle.js` and `freestyle.css` use shared root assets. |
 | `SnowWorldSkiing/ExtremeSkiing` | In `free-ski/`, use `glacier.js`, `ice.js`, `crevasse.js`, `village.js` and `rider.js`. | `descent.js`, `glacier.css`. The standalone home handler opens the selector. Keep the combined logo link to the launcher. |
 | `SnowWorldBobsled` | `slide-physics.js`, `slide-resort.js`, `slide-track.js`, `slide-sled.js` | `slide.js`, `slide.css`. All three sports share this page. |
 | `SnowWorldBiathalon` | `biathlon-core.js`, `nordic-world.js`, `nordic-skier.js` | `biathlon.js`, `biathlon.css`. The working folder retains the spelling “Biathalon”. |
@@ -109,6 +111,7 @@ A save belongs to a browser profile and origin. Local files, localhost and GitHu
 | Biathlon | `snowworld.biathlon.2` | Course, stop count and penalty rule distinguish best times. Both racers can set the same local record. |
 | Free Skating | Live lake state in memory | Possession, marks, attempts and scores belong to the current game. |
 | Speed Skating V2 | `snowworld.speedskating.2` | Records and settings for the outdoor oval are separate from Sliding. |
+| Freestyle Skiing | `moguls.event`, `moguls.hard`, `moguls.best.*` | Best score by mode and difficulty. The launcher remembers the last game in session storage. |
 | Wingsuit | `snowworld.wingsuit.1.settings` and `snowworld.wingsuit.1.records` | Mountain, event and starting point distinguish records. Eagle’s Spine adds the `ridge-` prefix. Session bests and replay live in memory. |
 
 ### Simulation conventions
@@ -284,6 +287,10 @@ Free play can choose P01–P06 or Random when wind is enabled. Hold + (#9) for 0
 5. Preserve the camera space beside the scorecard. The rounded skis pivot at the toe, the heels lift and the arms reach targets using shoulder and elbow joints. `pose` uses anatomical right at `s = −1`. Let the run-out continue through the salute. Replay records samples about 30 times a second, including copies of the arms. Replaying must never add another score.
 
 The default pad dead zone is 12% and vibration strength is 55%. Rumble pulses on the inrun, stops at the lip and returns briefly at touchdown. Test with a physical controller because browser simulation can only verify the commands.
+
+## Freestyle Skiing
+
+Practice alone or race a computer skier or a second local player on Summit Park. Tap ZL and ZR for alternating turns. Tap A on each ramp and use both sticks and shoulder buttons to combine tricks. Beginner lands automatically. Intermediate requires another A press in flight with at least 155 ms to spare. The 120 Hz simulation awards up to 50 points for turns, 25 for air and 25 for speed. See the [Freestyle guide](freestyle/README.md) for the keyboard layout, controls and scoring.
 
 ## Free Ski
 
@@ -660,6 +667,7 @@ Run the checks for the module being changed. Node runs the simulation checks wit
 | Combined root | `node slide-checks.cjs` | Both tracks, bank motion, sports and timed runs |
 | Combined root | `node biathlon-checks.cjs` | Pacing, shooting, final lap, both penalties and splits |
 | Combined root | `node lake-checks.cjs` | Figure moves, puck, shores, goal line, locking and saves |
+| Combined root | `node freestyle/checks.cjs` | Mogul turns, combos, landing timing and scoring |
 | Combined root | `node free-ski/checks.cjs` | Both mountains, launches, trick lockout, ice and tunnel |
 | Combined root | `node speed-skating/speed-checks.cjs` | V2 module checks |
 | Combined root | `node wingsuit/checks.cjs` | Both areas, formation, roll directions, deployment and flare |

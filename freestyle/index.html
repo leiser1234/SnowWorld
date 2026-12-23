@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Dual Moguls • Snow World Freestyle</title>
+<link rel="stylesheet" href="freestyle.css">
+</head>
+<body>
+<canvas id="slope" aria-label="Three-dimensional moguls course"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="pad" viewBox="0 0 32 22"><path d="M10 3h12c4 0 6 3 8 13 1 6-4 6-9-1H11c-5 7-10 7-9 1C4 6 6 3 10 3ZM7 9h6m-3-3v6m12-2h1m2-3h1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="mount" viewBox="0 0 52 40"><path d="M1 35 19 5l8 14 6-9 18 25H40l-7-12-6 9-9-14-5 9 6-3 7 11Z" fill="currentColor"/><circle cx="40" cy="6" r="4" fill="#ffce41"/></symbol>
+</defs></svg>
+<div id="home">
+  <div class="scrim"></div>
+  <div class="corner"><span>SUMMIT PARK</span><strong>26°</strong> Slope &nbsp; / &nbsp; <strong>250</strong> m &nbsp; / &nbsp; <strong>2</strong> jumps</div>
+  <main>
+    <div class="eyebrow"><i></i>Freestyle skiing</div>
+    <h1>Dual <span>Moguls</span></h1>
+    <div class="selector">
+      <div class="label">Event</div>
+      <div class="options" id="modes"><button>Practice</button><button>Vs CPU</button><button>2 players</button></div>
+      <div class="label">Difficulty</div>
+      <div class="options" id="levels"><button>Beginner</button><button>Intermediate</button></div>
+      <p id="explain"></p>
+    </div>
+    <div class="actions"><button id="start" class="primary"><b>A</b><span>Start practice</span><span class="arrow">→</span></button><button class="text" id="help"><svg><use href="#pad"/></svg> Controls</button></div>
+    <div id="pb"></div>
+  </main>
+</div>
+<header><a href="../index.html" title="Back to Snow World"><svg><use href="#mount"/></svg>Snow<span>World</span></a>
+  <div id="devices"></div><button id="pause" hidden aria-label="Pause heat">Ⅱ</button>
+</header>
+<div id="live" hidden></div>
+<div id="count" hidden></div>
+<div id="retry" hidden>Restarting <progress value="0" max="1"></progress></div>
+<div id="modal" hidden><section id="panel"></section></div>
+<script src="../three.min.js"></script><script src="../snow-remote.js"></script>
+<script src="moguls.js"></script><script src="mountain.js"></script><script src="athletes.js"></script><script src="freestyle.js"></script>
+</body></html>

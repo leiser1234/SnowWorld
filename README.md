@@ -4,7 +4,8 @@
 
 | Game | Players | What to try |
 | --- | --- | --- |
-| [SnowWorld](https://leiser1234.github.io/SnowWorld/play.html) | 1 | Build a snowman, catch snowflakes, throw snowballs, sled or ski at Pine Hollow. |
+| [Freestyle Skiing](https://leiser1234.github.io/SnowWorld/freestyle/index.html) | 1–2 | Practice dual moguls, race the CPU or compete in split screen. |
+| [Pine Hollow](https://leiser1234.github.io/SnowWorld/play.html) | 1 | Build a snowman, catch snowflakes, throw snowballs, sled or ski at Pine Hollow. |
 | [Ski Racing](https://leiser1234.github.io/SnowWorld/racing.html) | 1–2 | Race seven courses in daylight or at night, solo or split screen. |
 | [Ski Jumping](https://leiser1234.github.io/SnowWorld/jumping.html) | 1–2 | Practice on the K120 hill or take turns across three rounds. |
 | [Free Ski](https://leiser1234.github.io/SnowWorld/free-ski/index.html) | 1 | Explore Falcon Ridge and Skyfall Glacier, practice jumps and combine tricks. |
@@ -18,6 +19,6 @@ Use a desktop WebGL browser with a keyboard or gamepad. Choose a game with the a
 
 ## Development
 
-Open the root `index.html` directly or serve the repository root as a static site. No build step is required. Keep all three game subfolders with the shared Three.js, Nunito and snow-remote.js files in the root. Three.js and Nunito licenses are included.
+Open the root `index.html` directly or serve the repository root as a static site. No build step is required. Keep all four game subfolders with the shared Three.js, Nunito and snow-remote.js files in the root. Three.js and Nunito licenses are included.
 
-The [project and physics guide](SNOWWORLD.md) covers the nine games, their controls and shared files. See also [Biathlon](BIATHLON.md), [Free Skating](LAKE-SKATING.md), [Free Ski](free-ski/README.md) [Speed Skating](speed-skating/README.md) and [Wingsuit](wingsuit/README.md). Run the individual `*checks.cjs` files with Node from their respective directories.
+The [project and physics guide](SNOWWORLD.md) covers the ten games, their controls and shared files. See also [Freestyle Skiing](freestyle/README.md), [Biathlon](BIATHLON.md), [Free Skating](LAKE-SKATING.md), [Free Ski](free-ski/README.md) [Speed Skating](speed-skating/README.md) and [Wingsuit](wingsuit/README.md). Run the individual `*checks.cjs` files with Node from their respective directories.
